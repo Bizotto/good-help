@@ -1,15 +1,5 @@
 # Frontend
 
-## Contents
-- Structure and components
-- State and data fetching
-- Forms and validation
-- Accessibility
-- Performance
-- Styling and design systems
-- Security
-- Testing the frontend
-
 ## Structure and components
 
 - Co-locate by feature: a feature's components, hooks, API calls, styles and tests live together. Keep route and page files thin.

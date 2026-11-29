@@ -1,15 +1,5 @@
 # Backend
 
-## Contents
-- API design
-- Validation and errors
-- Data and persistence
-- Security
-- Reliability
-- Observability
-- Testing the backend
-- Performance
-
 ## API design
 
 - **Contract first** for anything consumed by another team or client: OpenAPI for REST, `.proto` for gRPC, a schema for GraphQL. Generate types or clients from the contract instead of hand-writing both sides.

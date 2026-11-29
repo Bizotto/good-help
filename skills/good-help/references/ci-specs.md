@@ -1,14 +1,5 @@
 # Spec-driven tests in CI
 
-## Contents
-- The idea
-- Writing a spec
-- From spec to tests
-- Traceability check
-- Test pyramid in CI
-- The tests workflow
-- Flaky tests
-
 ## The idea
 
 Spec-driven development means writing down *what* the system must do, as testable acceptance criteria, before or alongside the code, and keeping the spec and tests linked so that CI proves every criterion still holds.

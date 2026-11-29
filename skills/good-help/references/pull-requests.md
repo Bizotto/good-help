@@ -1,14 +1,5 @@
 # Commits and pull requests
 
-## Contents
-- Commits
-- Branches
-- Sizing a PR
-- Self-review checklist
-- Writing the description
-- Opening the PR
-- Reviewing others' PRs
-
 ## Commits
 
 [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): subject`

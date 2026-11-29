@@ -25,7 +25,9 @@ This is guidance for you, the agent, while writing code in the user's repo. Gene
 - Run `scripts/slop_check.py` on your diff and reread every hunk as a reviewer would.
 - Report honestly: what you changed, what you verified and how, and what you did not verify. "Tests pass" only if you ran them and they passed.
 
-## Writing prose (READMEs, PR descriptions, docs, commit messages)
+## Writing prose
+
+This covers READMEs, PR descriptions, docs and commit messages.
 
 - Lead with the point. Cut openers like "In today's fast-paced world" and closers like "In conclusion".
 - Avoid filler intensifiers and buzzwords: *seamless, robust, leverage, delve, cutting-edge, game-changer, comprehensive, elevate, unlock, empower, streamline* (unless literally accurate).

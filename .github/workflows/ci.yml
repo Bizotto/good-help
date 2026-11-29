@@ -26,6 +26,8 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Unit tests
         run: python -m unittest discover -s tests -v
+      - name: INDEX.md is up to date
+        run: python skills/good-help/scripts/build_index.py --check
 
   lint:
     runs-on: ubuntu-latest

@@ -1,15 +1,5 @@
 # Benchmarks in CI
 
-## Contents
-- What to benchmark
-- Tools by stack
-- Getting stable numbers
-- Comparing base vs PR
-- The benchmarks workflow
-- Long-term tracking
-- Frontend budgets
-- LLM eval gates
-
 ## What to benchmark
 
 Benchmark the hot paths users feel and the code that is easy to regress: serialisation, parsing, query building, core algorithms, request handlers end to end, startup time, bundle size. A benchmark nobody looks at is noise, so keep the set small and meaningful.

@@ -27,6 +27,12 @@ repos:
         exclude: ^skills/good-help/assets/
   - repo: local
     hooks:
+      - id: good-help-index
+        name: INDEX.md matches references
+        entry: python3 skills/good-help/scripts/build_index.py --check
+        language: system
+        pass_filenames: false
+        files: ^skills/good-help/(references/|scripts/|assets/|INDEX\.md)
       - id: good-help-slop
         name: good-help AI slop check
         entry: python3 skills/good-help/scripts/slop_check.py --staged

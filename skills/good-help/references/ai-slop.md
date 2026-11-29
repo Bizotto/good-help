@@ -36,7 +36,7 @@ python3 scripts/slop_check.py --staged --format json  # machine-readable output
 | `ts-escape-hatch` | warning | `as any`, `: any`, `@ts-ignore`, `eslint-disable` without `-- reason`; bare `# type: ignore` / `# noqa` in Python | fix the type, or suppress the specific code with a reason |
 | `commented-out-code` | info | blocks of commented-out code | delete it; git remembers |
 
-## Judgement calls (review by reading)
+## Judgement calls
 
 These need context, so the script does not flag them. Look for them in self-review:
 

@@ -1,13 +1,5 @@
 # Architecture
 
-## Contents
-- Respecting an existing architecture
-- Recognising common styles
-- New project defaults
-- Boundaries and dependencies
-- Architecture Decision Records (ADRs)
-- Red flags
-
 ## Respecting an existing architecture
 
 The detector's `architecture` field is a hint. Confirm it by reading two or three representative modules end to end, for example one request from route to database.
@@ -78,7 +70,7 @@ tests/e2e/
 - No cycles between modules.
 - Shared code has to earn its place. Duplicate twice; extract on the third occurrence, when the shape is clear.
 
-## Architecture Decision Records (ADRs)
+## ADRs
 
 Use an ADR for any decision that is expensive to reverse: a database, a framework, auth strategy, sync vs async, a monorepo, a new architectural style.
 

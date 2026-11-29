@@ -13,6 +13,10 @@ An open source [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/ag
 | **Pull request** | Conventional Commits, small focused PRs, a PR template with a verification checklist, and a self-review pass before opening. |
 | **CI** | GitHub Actions workflows for spec-driven tests (specs → acceptance tests → coverage of acceptance criteria) and benchmarks that compare against the base branch and fail on regressions. |
 
+## Token budget
+
+The agent never loads every guide. `SKILL.md` (about 900 tokens) points to `INDEX.md` (about 1.6k tokens), which maps each task to exact line ranges. A typical task reads 1 to 3 sections (300 to 900 tokens) instead of the full 11k tokens of references. `scripts/build_index.py` regenerates the index, and CI fails if it is stale.
+
 ## Install
 
 ### As a Claude Code plugin
@@ -68,7 +72,8 @@ python3 skills/good-help/scripts/bench_compare.py base.json head.json --threshol
 
 ```
 skills/good-help/
-  SKILL.md          entry point: phases and when to load each reference
+  SKILL.md          entry point: rules and phases (~900 tokens, loaded on trigger)
+  INDEX.md          generated map: task -> exact file:line sections, scripts, assets
   references/       best-practice guides loaded on demand
   scripts/          detect_stack.py, slop_check.py, scaffold.py, spec_coverage.py, bench_compare.py
   assets/           pre-commit fragments, PR template, CI workflows, spec template, dependabot

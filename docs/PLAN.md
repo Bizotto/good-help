@@ -11,7 +11,7 @@ Uma skill de agente (Claude Code / Agent Skills) que acompanha o ciclo de vida d
 
 ## Princípios de design
 
-- **Carregamento progressivo**: `SKILL.md` curto (< 300 linhas) funciona como roteador; o detalhe fica em `references/*.md`, carregado só quando a fase pede.
+- **Carregamento progressivo e economia de tokens**: `SKILL.md` curto aponta para `INDEX.md`, um mapa central gerado por script que liga cada tarefa às linhas exatas das referências. O agente lê só as 1 a 3 seções necessárias (300 a 900 tokens) em vez dos ~11k tokens de referências.
 - **Detectar antes de prescrever**: `scripts/detect_stack.py` identifica linguagens, frameworks, gerenciadores de pacote, ferramentas de teste e o estilo de arquitetura. Toda recomendação parte do que já existe.
 - **Determinístico onde dá**: checagens que podem ser script (slop, scaffolding) viram script em Python, só com stdlib, para rodar em qualquer máquina e em CI sem instalar nada.
 - **Templates, não mágica**: os assets são arquivos legíveis que o agente copia e adapta; nada é gerado às cegas.
@@ -22,7 +22,8 @@ Uma skill de agente (Claude Code / Agent Skills) que acompanha o ciclo de vida d
 ```
 .claude-plugin/            manifesto de plugin + marketplace (instalação com um comando)
 skills/good-help/
-  SKILL.md                 roteador: fases, quando carregar cada referência
+  SKILL.md                 regras essenciais e fases (~900 tokens)
+  INDEX.md                 gerado: tarefa -> seções exatas (arquivo:linhas), scripts e assets
   references/
     architecture.md        detectar/respeitar arquitetura, ADRs, limites de módulo
     backend.md             APIs, validação, erros, dados, segurança, observabilidade
@@ -40,6 +41,7 @@ skills/good-help/
     scaffold.py            gera pre-commit, template de PR, specs, dependabot e workflows
     spec_coverage.py       garante que cada critério de aceite (AC-*) tem teste
     bench_compare.py       compara benchmarks base vs PR e falha em regressão
+    build_index.py         gera/valida o INDEX.md (CI falha se estiver desatualizado)
   assets/                  templates copiados pelo scaffold
   evals/evals.json         prompts de teste da skill
 tests/                     testes unitários (unittest) dos scripts

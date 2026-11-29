@@ -1,13 +1,5 @@
 # Pre-commit
 
-## Contents
-- Why and what
-- Setup
-- Hooks by stack
-- Keeping it fast
-- Same checks in CI
-- Alternatives
-
 ## Why and what
 
 Pre-commit hooks catch cheap problems (formatting, lint, leaked secrets, slop) in seconds on the developer's machine, before they cost a CI run and a review round. They do not replace CI. Anyone can skip a hook with `--no-verify`, so CI runs the same checks again.

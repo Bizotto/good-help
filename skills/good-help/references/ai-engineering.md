@@ -2,18 +2,6 @@
 
 Use this when the application itself calls a model: chat, RAG, agents, extraction, classification, summarisation, code generation.
 
-## Contents
-- Decide if an LLM is the right tool
-- Architecture of an LLM feature
-- Prompts as code
-- Structured output and tools
-- Retrieval (RAG)
-- Agents
-- Evals
-- Guardrails and security
-- Cost, latency and reliability
-- Observability
-
 ## Decide if an LLM is the right tool
 
 Use deterministic code when the rules are known: parsing a fixed format, arithmetic, lookups. Use an LLM for fuzzy language tasks, and keep it on a short leash with schemas, evals and fallbacks. Start with the simplest thing that works: a single well-written call with good context usually beats a multi-agent system.
