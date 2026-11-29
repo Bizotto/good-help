@@ -15,12 +15,15 @@ python3 scripts/slop_check.py --staged --format json  # machine-readable output
 - Exit code 1 when any `error` finding exists. `warning` and `info` findings are reported but do not fail unless `--strict` is set.
 - Silence a deliberate case with `slop-ok` in a comment on the same line, plus a reason: `except Exception:  # slop-ok: top-level CLI guard logs and exits`.
 - Disable rules for a repo with `--disable RULE_ID,RULE_ID`, or set `GOOD_HELP_SLOP_DISABLE`.
+- Skip paths with `--exclude GLOB` or a `.slopignore` file (one glob per line) at the repo root. Lockfiles, minified files and binaries are skipped by default.
+- `--list-rules` prints every rule id and its severity.
 
 ## Rules
 
 | id | severity | what it catches | fix |
 | --- | --- | --- | --- |
-| `placeholder` | error | `TODO: implement`, `your code here`, `rest of the code`, `... existing code ...`, `NotImplementedError` in non-abstract code | finish the code or state the gap in the PR |
+| `placeholder` | error | comments like `TODO: implement`, `your code here`, `rest of the code`, `... existing code ...` | finish the code or state the gap in the PR |
+| `not-implemented` | warning | `raise NotImplementedError`, `throw new Error("not implemented")`, `todo!()` | implement it; mark abstract methods `slop-ok` |
 | `conversation-leak` | error | text addressed to a chat user: "Here's the updated code", "I hope this helps", "As an AI", "Certainly!" | delete it |
 | `merge-marker` | error | `<<<<<<<`, `=======`, `>>>>>>>` | resolve the conflict |
 | `secret` | error | private keys and common token formats (AWS, GitHub, OpenAI/Anthropic-style, Slack) | remove, rotate, load from env |
@@ -30,7 +33,7 @@ python3 scripts/slop_check.py --staged --format json  # machine-readable output
 | `obvious-comment` | info | comments that restate the next line: "increment counter", "return the result", "import modules" | delete |
 | `buzzword` | info | *seamless, robust, leverage, delve, cutting-edge, comprehensive, elevate, unlock the power*, etc. in comments and docs | say the concrete thing |
 | `emoji-heading` | info | emoji in Markdown headings or code comments | remove unless it is the project style |
-| `ts-escape-hatch` | warning | `as any`, `@ts-ignore`, `eslint-disable` without a reason | fix the type, or add a reason with `@ts-expect-error -- why` |
+| `ts-escape-hatch` | warning | `as any`, `: any`, `@ts-ignore`, `eslint-disable` without `-- reason`; bare `# type: ignore` / `# noqa` in Python | fix the type, or suppress the specific code with a reason |
 | `commented-out-code` | info | blocks of commented-out code | delete it; git remembers |
 
 ## Judgement calls (review by reading)

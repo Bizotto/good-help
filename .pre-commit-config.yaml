@@ -1,0 +1,36 @@
+# Dogfooding: the same hooks good-help generates for Python projects.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: check-yaml
+      - id: check-json
+      - id: detect-private-key
+        exclude: ^tests/
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.8
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.7
+    hooks:
+      - id: actionlint
+        exclude: ^skills/good-help/assets/
+  - repo: local
+    hooks:
+      - id: good-help-slop
+        name: good-help AI slop check
+        entry: python3 skills/good-help/scripts/slop_check.py --staged
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]

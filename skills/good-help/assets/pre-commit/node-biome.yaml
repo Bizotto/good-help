@@ -1,0 +1,14 @@
+  - repo: local
+    hooks:
+      - id: biome
+        name: biome check
+        entry: npx --no-install @biomejs/biome check --write --no-errors-on-unmatched --files-ignore-unknown=true
+        language: system
+        types_or: [javascript, jsx, ts, tsx, json, css]
+      - id: tsc
+        name: tsc --noEmit
+        entry: npx --no-install tsc --noEmit -p .
+        language: system
+        pass_filenames: false
+        types_or: [ts, tsx]
+        stages: [pre-push]

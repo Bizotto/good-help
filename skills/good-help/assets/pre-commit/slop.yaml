@@ -1,0 +1,9 @@
+  - repo: local
+    hooks:
+      - id: good-help-slop
+        name: good-help AI slop check
+        entry: python3 tools/slop_check.py --staged
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]

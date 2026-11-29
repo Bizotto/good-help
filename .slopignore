@@ -1,0 +1,6 @@
+# These files describe slop on purpose (examples, rule patterns, test cases).
+skills/good-help/references/
+skills/good-help/scripts/slop_check.py
+skills/good-help/evals/
+tests/
+docs/PLAN.md
