@@ -157,8 +157,10 @@ def _python_deps(root: Path) -> set[str]:
         except OSError:
             continue
     if not pyproject and (root / "pyproject.toml").exists():
-        # tomllib unavailable: fall back to a rough scan of the raw text.
-        raw.extend(re.findall(r'"([A-Za-z0-9_.\-]+)', (root / "pyproject.toml").read_text(encoding="utf-8")))
+        # tomllib unavailable (Python < 3.11): fall back to a rough scan of the raw text.
+        text = (root / "pyproject.toml").read_text(encoding="utf-8")
+        raw.extend(re.findall(r'"([A-Za-z0-9_.\-]+)', text))
+        deps.update(m.lower() for m in re.findall(r"^\[tool\.([A-Za-z0-9_-]+)", text, re.MULTILINE))
     for item in raw:
         name = re.split(r"[\s<>=!~\[;@]", item.strip(), maxsplit=1)[0].lower()
         if name and not name.startswith("#"):

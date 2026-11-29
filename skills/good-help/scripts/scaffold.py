@@ -86,7 +86,7 @@ class Plan:
     def _show(rel: str, content: str) -> None:
         if rel.endswith(".py"):  # copied helper scripts: the name is enough
             return
-        print(f"----- {rel} -----")
+        print(f"----- {rel} -----")  # slop-ok: dry-run output header
         print(content.rstrip())
         print()
 

@@ -35,3 +35,32 @@ jobs:
         with:
           python-version: "3.12"
       - uses: pre-commit/action@v3.0.1
+
+  # Generate workflows for sample projects of each stack and lint them with actionlint,
+  # so template changes cannot ship invalid GitHub Actions YAML.
+  scaffold-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install actionlint
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) 1.7.7
+          echo "$PWD" >> "$GITHUB_PATH"
+      - name: Scaffold and lint sample projects
+        run: |
+          set -euo pipefail
+          s="$RUNNER_TEMP/samples"
+          mkdir -p "$s"/{py,node,go,rust}
+          printf '[project]\nname="x"\n[dependency-groups]\ndev=["pytest","pytest-cov","ruff","mypy","pytest-benchmark"]\n[tool.mypy]\n' > "$s/py/pyproject.toml"
+          touch "$s/py/uv.lock"
+          echo '{"devDependencies":{"eslint":"9","typescript":"5","vitest":"3"},"scripts":{"lint":"eslint .","test":"vitest run","build":"tsc"}}' > "$s/node/package.json"
+          touch "$s/node/pnpm-lock.yaml"
+          printf 'module x\n' > "$s/go/go.mod"
+          printf '[package]\nname="x"\nversion="0.1.0"\n' > "$s/rust/Cargo.toml"
+          for p in py node go rust; do
+            python skills/good-help/scripts/scaffold.py "$s/$p" --all
+            (cd "$s/$p" && actionlint -shellcheck= .github/workflows/*.yml)
+          done

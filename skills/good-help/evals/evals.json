@@ -1,0 +1,86 @@
+{
+  "skill_name": "good-help",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I'm starting a new SaaS: FastAPI backend with Postgres and a React (Vite) frontend. Set up the project structure following good practices, nothing fancy, I just want it done right from day one.",
+      "expected_output": "Proposes a modular-monolith layout with transport/application/domain/infrastructure inside modules, typed validation at edges, migrations, .env.example, docs/adr, and runs scaffold for pre-commit, PR template, specs and CI.",
+      "files": [],
+      "expectations": [
+        "Asks at most two clarifying questions or proceeds with stated defaults",
+        "Recommends a modular monolith rather than microservices",
+        "Keeps domain logic independent of FastAPI and the ORM",
+        "Sets up pre-commit including the good-help slop hook",
+        "Creates or proposes a specs/ folder with acceptance criteria ids",
+        "Ends with a list of created files and the next commands to run"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "can you check my staged changes before I commit? I used copilot a lot on this one and I'm worried it left junk",
+      "expected_output": "Runs slop_check.py --staged, groups findings by severity with file:line and concrete fixes, also reviews judgement-call slop (hallucinated APIs, duplicated helpers, over-abstraction), then runs project linters/tests.",
+      "files": [],
+      "expectations": [
+        "Runs scripts/slop_check.py with --staged",
+        "Reports findings grouped by severity with file:line references",
+        "Mentions at least one judgement-call check the script cannot do (e.g. duplicated helpers or hallucinated APIs)",
+        "Runs or recommends running the project's own linters and tests",
+        "Does not commit without being asked"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "This Next.js repo uses pnpm and vitest. Add a GitHub Actions workflow that fails a PR if our benchmarks get more than 15% slower than main, and post the comparison as a PR comment.",
+      "expected_output": "Detects the stack, runs scaffold --ci-bench, sets BENCH_THRESHOLD to 15, explains same-runner base-vs-head comparison, fork PR token limits, and that vitest bench --outputJson feeds bench_compare.py.",
+      "files": [],
+      "expectations": [
+        "Runs detect_stack.py or otherwise confirms pnpm and vitest",
+        "Generates .github/workflows/benchmarks.yml and tools/bench_compare.py",
+        "Sets the regression threshold to 15 percent",
+        "Runs base and head benchmarks on the same runner",
+        "Explains that fork PRs cannot receive the comment because of the read-only token",
+        "Uses pnpm (not npm) in the generated workflow"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "We want spec-driven development. Write a spec for 'export orders as CSV' and wire CI so that every acceptance criterion must have a test. Go service, tests are *_test.go next to the code.",
+      "expected_output": "Writes specs/orders/export-csv.md with AC-ORDERS-EXPORT-xxx criteria (happy path, permissions, empty, large exports), shows Go test naming TestX_AC_ORDERS_EXPORT_001, and generates tests.yml with the spec_coverage job scanning Go dirs.",
+      "files": [],
+      "expectations": [
+        "The spec has stable acceptance criterion ids",
+        "Includes unhappy-path criteria such as permissions or invalid input",
+        "Includes an Out of scope section",
+        "Shows how Go test names reference criterion ids",
+        "Adds a CI job running spec_coverage.py"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "add a 'summarize ticket' feature to our support app using Claude. existing code is hexagonal (domain/, application/, adapters/). keep it production-grade",
+      "expected_output": "Follows hexagonal layout: port in domain/application, Claude adapter in adapters/, prompt versioned as a template, structured output validated, timeouts/retries, an eval dataset and CI gate, injection-safe handling of ticket text.",
+      "files": [],
+      "expectations": [
+        "Places the model call behind a port with an adapter, matching the existing architecture",
+        "Stores the prompt as a versioned template",
+        "Validates model output against a schema",
+        "Adds an evals dataset or eval test for the feature",
+        "Treats ticket content as untrusted input (prompt injection)",
+        "Sets timeouts and retry/fallback behaviour"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "abre um PR com essas mudanças, a branch é feat/login-rate-limit",
+      "expected_output": "Self-reviews the diff with slop_check --base, checks size, writes a PR description with why/what/how verified/risk using the repo template, and only pushes/opens because the user asked.",
+      "files": [],
+      "expectations": [
+        "Runs slop_check.py against the base branch before opening",
+        "Writes a description with Why, What, How verified and Risk sections",
+        "Lists only verification steps that were actually run",
+        "Replies to the user in Portuguese",
+        "Uses Conventional Commit style for any commit it creates"
+      ]
+    }
+  ]
+}

@@ -56,14 +56,22 @@ python3 skills/good-help/scripts/slop_check.py --staged
 python3 skills/good-help/scripts/scaffold.py . --all --dry-run
 ```
 
+```bash
+python3 skills/good-help/scripts/spec_coverage.py --specs specs --tests tests src
+```
+
+```bash
+python3 skills/good-help/scripts/bench_compare.py base.json head.json --threshold 10
+```
+
 ## Layout
 
 ```
 skills/good-help/
   SKILL.md          entry point: phases and when to load each reference
   references/       best-practice guides loaded on demand
-  scripts/          detect_stack.py, slop_check.py, scaffold.py
-  assets/           pre-commit configs, PR template, CI workflows, spec template
+  scripts/          detect_stack.py, slop_check.py, scaffold.py, spec_coverage.py, bench_compare.py
+  assets/           pre-commit fragments, PR template, CI workflows, spec template, dependabot
   evals/            test prompts for the skill
 tests/              unit tests for the scripts
 ```
