@@ -1,0 +1,11 @@
+{
+  "name": "good-help",
+  "owner": { "name": "Bizotto" },
+  "plugins": [
+    {
+      "name": "good-help",
+      "source": "./",
+      "description": "Best-practice companion for building apps, from first commit to CI."
+    }
+  ]
+}

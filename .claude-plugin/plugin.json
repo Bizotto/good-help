@@ -1,0 +1,10 @@
+{
+  "name": "good-help",
+  "version": "0.1.0",
+  "description": "Best-practice companion for building apps: architecture-aware back/front/AI guidance, pre-commit with lint and AI-slop detection, PR hygiene, and GitHub Actions CI for spec-driven tests and benchmarks.",
+  "author": { "name": "Bizotto" },
+  "homepage": "https://github.com/Bizotto/good-help",
+  "repository": "https://github.com/Bizotto/good-help",
+  "license": "MIT",
+  "keywords": ["best-practices", "pre-commit", "ci", "benchmarks", "specs", "ai-slop", "code-review"]
+}
