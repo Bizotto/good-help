@@ -1,0 +1,12 @@
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+__NODE_SETUP__
+__NODE_STEPS__
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-node
+          path: coverage/
+          if-no-files-found: ignore

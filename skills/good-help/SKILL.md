@@ -95,6 +95,10 @@ This produces:
 - `.github/workflows/tests.yml`: lint, type-check, unit and integration tests, spec/acceptance tests, coverage upload, with dependency caching and concurrency cancellation.
 - `.github/workflows/benchmarks.yml`: runs benchmarks on the PR and on the base branch on the same runner, compares them, comments the delta on the PR, and fails when a benchmark regresses past a threshold (10% by default).
 - `specs/TEMPLATE.md`: a spec format whose acceptance criteria map one-to-one to tests.
+- `tools/spec_coverage.py` and `tools/bench_compare.py`: the scripts the workflows call. They are copied into the repo so CI does not depend on this skill being installed.
+- With `--dependabot`, `.github/dependabot.yml` for weekly grouped dependency updates.
+
+Check spec traceability locally with `python3 scripts/spec_coverage.py --specs specs --tests tests src`, and compare two benchmark runs with `python3 scripts/bench_compare.py base.json head.json --threshold 10`.
 
 Generated workflows are a starting point. Open them, adapt the commands to the project's real scripts (`package.json` scripts, `Makefile`, `pyproject` tasks), and remove jobs that do not apply. Actions are pinned to major versions. Mention that pinning to commit SHAs is stricter if the user cares about supply-chain hardening.
 

@@ -37,7 +37,9 @@ skills/good-help/
   scripts/
     detect_stack.py        detecção de stack e arquitetura (JSON)
     slop_check.py          detector de slop no diff staged / arquivos
-    scaffold.py            gera pre-commit, template de PR e workflows
+    scaffold.py            gera pre-commit, template de PR, specs, dependabot e workflows
+    spec_coverage.py       garante que cada critério de aceite (AC-*) tem teste
+    bench_compare.py       compara benchmarks base vs PR e falha em regressão
   assets/                  templates copiados pelo scaffold
   evals/evals.json         prompts de teste da skill
 tests/                     testes unitários (unittest) dos scripts

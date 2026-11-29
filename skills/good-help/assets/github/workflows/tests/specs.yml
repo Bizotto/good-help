@@ -1,0 +1,6 @@
+  specs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every acceptance criterion has a test
+        run: python3 tools/spec_coverage.py --specs __SPECS_DIR__ --tests __TEST_DIRS__

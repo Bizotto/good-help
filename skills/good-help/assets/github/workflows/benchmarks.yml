@@ -1,0 +1,76 @@
+name: benchmarks
+
+on:
+  pull_request:
+    branches: [__BASE_BRANCH__]
+    paths:
+__PATHS__
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Percent slowdown that fails the check. Keep it above the runner noise floor.
+  BENCH_THRESHOLD: "10"
+  BASE_REF: ${{ github.base_ref || '__BASE_BRANCH__' }}
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+__SETUP__
+      - name: Benchmark this branch
+        env:
+          BENCH_OUT: ${{ github.workspace }}/head.json
+        run: __BENCH_CMD__
+
+      - name: Benchmark base branch (same runner)
+        env:
+          BENCH_OUT: ${{ github.workspace }}/base.json
+        run: |
+          git worktree add ../base "origin/${BASE_REF}"
+          cd ../base
+          __INSTALL__
+          # The base may not have benchmarks yet (first PR adding them).
+          if ! (__BENCH_CMD__); then echo "[]" > "$BENCH_OUT"; fi
+
+      - name: Compare
+        id: compare
+        run: |
+          set +e
+          python3 tools/bench_compare.py base.json head.json --threshold "$BENCH_THRESHOLD" __DIRECTION__ --markdown bench.md
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat bench.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment on PR
+        # Fork PRs get a read-only token, so only comment for same-repo branches.
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: benchmarks
+          path: bench.md
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmarks
+          path: |
+            base.json
+            head.json
+            bench.md
+
+      - name: Fail on regression
+        if: steps.compare.outputs.status != '0'
+        run: |
+          echo "Benchmark regression above ${BENCH_THRESHOLD}%. See the job summary."
+          exit 1

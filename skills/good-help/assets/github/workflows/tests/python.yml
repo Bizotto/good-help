@@ -1,0 +1,19 @@
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+__PY_SETUP__
+      - name: Lint
+        run: __PY_RUN__ruff check . && __PY_RUN__ruff format --check .
+      - name: Type check
+        run: __PY_RUN__mypy .
+      - name: Unit and integration tests
+        run: __PY_RUN__pytest --ignore=tests/acceptance --cov --cov-report=xml
+      - name: Acceptance tests (specs)
+        run: __PY_RUN__pytest tests/acceptance
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-python
+          path: coverage.xml
+          if-no-files-found: ignore

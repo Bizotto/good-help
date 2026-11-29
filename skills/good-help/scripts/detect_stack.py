@@ -26,6 +26,7 @@ IGNORED_DIRS = {
     ".ruff_cache", ".pytest_cache", "coverage", ".turbo", ".idea", ".vscode",
 }
 MAX_DEPTH = 4
+GOOD_HELP_TOOLS = {"slop_check.py", "spec_coverage.py", "bench_compare.py"}
 
 LANGUAGE_BY_EXT = {
     ".py": "python", ".ts": "typescript", ".tsx": "typescript", ".js": "javascript",
@@ -183,6 +184,8 @@ def detect(root: Path) -> dict:
 
     lang_counts: dict[str, int] = {}
     for f in files:
+        if f.name in GOOD_HELP_TOOLS:  # copies made by scaffold.py say nothing about the stack
+            continue
         lang = LANGUAGE_BY_EXT.get(f.suffix.lower())
         if lang:
             lang_counts[lang] = lang_counts.get(lang, 0) + 1

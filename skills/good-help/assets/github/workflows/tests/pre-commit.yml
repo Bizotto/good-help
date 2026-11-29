@@ -1,0 +1,19 @@
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+__NODE_SETUP__
+      - uses: pre-commit/action@v3.0.1
+
+  slop:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: AI slop check on PR changes
+        run: python3 tools/slop_check.py --base "origin/${{ github.base_ref }}"
