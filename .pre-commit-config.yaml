@@ -1,7 +1,7 @@
 # Dogfooding: the same hooks good-help generates for Python projects.
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
         args: [--markdown-linebreak-ext=md]
@@ -11,17 +11,20 @@ repos:
       - id: check-merge-conflict
       - id: check-added-large-files
       - id: check-yaml
+        # Workflow templates hold __PLACEHOLDERS__ until scaffold.py fills them;
+        # the scaffold-smoke CI job lints the generated YAML instead.
+        exclude: ^skills/good-help/assets/github/
       - id: check-json
       - id: detect-private-key
         exclude: ^tests/
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.11.8
+    rev: v0.17.6
     hooks:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
   - repo: https://github.com/rhysd/actionlint
-    rev: v1.7.7
+    rev: v1.7.12
     hooks:
       - id: actionlint
         exclude: ^skills/good-help/assets/

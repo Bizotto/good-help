@@ -6,7 +6,7 @@ Thanks for helping improve good-help.
 
 - Keep `SKILL.md` short. It routes; details belong in `references/`.
 - `skills/good-help/INDEX.md` is generated. After editing a reference, script or asset, run `python3 skills/good-help/scripts/build_index.py`. To route a new task, add it to `ROUTES` in that script. CI fails if the index is stale.
-- Scripts use only the Python standard library (3.9+) so they run anywhere, including CI, without installing anything.
+- Scripts use only the Python standard library (3.10+) so they run anywhere, including CI, without installing anything.
 - Every recommendation should say **why**, not just **what**. Agents follow reasons better than rules in all caps.
 - Prefer widely adopted, maintained tools. Pin versions in templates.
 

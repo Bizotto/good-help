@@ -22,23 +22,50 @@ class LoadTests(unittest.TestCase):
         self.assertEqual(load(p), {"parse": (12.5, "ms")})
 
     def test_pytest_benchmark_uses_median(self):
-        p = write(self.root, "p.json", json.dumps({"benchmarks": [
-            {"name": "test_a", "fullname": "tests/b.py::test_a", "stats": {"median": 0.002, "mean": 0.003}}]}))
+        p = write(
+            self.root,
+            "p.json",
+            json.dumps(
+                {
+                    "benchmarks": [
+                        {"name": "test_a", "fullname": "tests/b.py::test_a", "stats": {"median": 0.002, "mean": 0.003}}
+                    ]
+                }
+            ),
+        )
         self.assertEqual(load(p), {"tests/b.py::test_a": (0.002, "s")})
 
     def test_vitest(self):
-        p = write(self.root, "v.json", json.dumps({"files": [{"groups": [
-            {"fullName": "sort.bench.ts", "benchmarks": [{"name": "quick", "mean": 1.5, "median": 1.4}]}]}]}))
+        p = write(
+            self.root,
+            "v.json",
+            json.dumps(
+                {
+                    "files": [
+                        {
+                            "groups": [
+                                {
+                                    "fullName": "sort.bench.ts",
+                                    "benchmarks": [{"name": "quick", "mean": 1.5, "median": 1.4}],
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ),
+        )
         self.assertEqual(load(p), {"sort.bench.ts > quick": (1.4, "ms")})
 
     def test_go_text_takes_median_of_counts(self):
-        text = "\n".join([
-            "goos: linux",
-            "BenchmarkParse-8   1000   100 ns/op   16 B/op   1 allocs/op",
-            "BenchmarkParse-8   1000   300 ns/op   16 B/op   1 allocs/op",
-            "BenchmarkParse-8   1000   200 ns/op   16 B/op   1 allocs/op",
-            "PASS",
-        ])
+        text = "\n".join(
+            [
+                "goos: linux",
+                "BenchmarkParse-8   1000   100 ns/op   16 B/op   1 allocs/op",
+                "BenchmarkParse-8   1000   300 ns/op   16 B/op   1 allocs/op",
+                "BenchmarkParse-8   1000   200 ns/op   16 B/op   1 allocs/op",
+                "PASS",
+            ]
+        )
         self.assertEqual(load(write(self.root, "go.txt", text)), {"BenchmarkParse": (200.0, "ns")})
 
     def test_rust_bencher(self):
@@ -59,7 +86,7 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(status, {"a": "REGRESSION", "b": "improved", "c": "ok", "old": "removed", "new": "new"})
 
     def test_higher_is_better(self):
-        rows, regressed = compare({"rps": (1000.0, "")}, {"rps": (850.0, "")}, 10, higher_is_better=True)
+        _, regressed = compare({"rps": (1000.0, "")}, {"rps": (850.0, "")}, 10, higher_is_better=True)
         self.assertTrue(regressed)
         _, regressed = compare({"rps": (1000.0, "")}, {"rps": (1200.0, "")}, 10, higher_is_better=True)
         self.assertFalse(regressed)
@@ -72,6 +99,7 @@ class CompareTests(unittest.TestCase):
             md = root / "out.md"
             import contextlib
             import io
+
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(bench_compare.main([str(base), str(head), "--markdown", str(md)]), 1)
                 self.assertEqual(bench_compare.main([str(base), str(head), "--threshold", "50"]), 0)

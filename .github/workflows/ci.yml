@@ -18,13 +18,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.12", "3.13"]
+        python: ["3.10", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
       - name: Unit tests
+        env:
+          GOOD_HELP_NETWORK_TESTS: "1"
         run: python -m unittest discover -s tests -v
       - name: INDEX.md is up to date
         run: python skills/good-help/scripts/build_index.py --check
@@ -49,7 +51,7 @@ jobs:
           python-version: "3.12"
       - name: Install actionlint
         run: |
-          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) 1.7.7
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
           echo "$PWD" >> "$GITHUB_PATH"
       - name: Scaffold and lint sample projects
         run: |

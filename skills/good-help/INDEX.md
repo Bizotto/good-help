@@ -37,7 +37,7 @@ All references together are about 11,208 tokens. A typical task needs 1 to 3 sec
 
 ## Scripts
 
-Run from the skill directory. Python 3.9+, standard library only.
+Run from the skill directory. Python 3.10+, standard library only.
 
 - `scripts/bench_compare.py`: Compare two benchmark runs and fail on regressions
 - `scripts/build_index.py`: Build INDEX.md: one small file that maps every task to the exact reference sections

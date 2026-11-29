@@ -8,7 +8,7 @@ Modes:
 
 Exit codes: 0 clean, 1 findings at the failing severity, 2 usage/git error.
 Silence one line with a comment containing "slop-ok" plus a reason.
-Standard library only; Python 3.9+.
+Standard library only; Python 3.10+.
 """
 
 from __future__ import annotations
@@ -20,21 +20,64 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Iterable, Iterator
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Iterable, Iterator
 
 SEVERITY_ORDER = {"info": 0, "warning": 1, "error": 2}
 
 PROSE_EXTS = {".md", ".mdx", ".rst", ".txt", ".adoc"}
 HASH_COMMENT_EXTS = {
-    ".py", ".rb", ".sh", ".bash", ".zsh", ".yml", ".yaml", ".toml", ".r", ".pl",
-    ".ex", ".exs", ".tf", ".cfg", ".ini", ".dockerfile", ".mk", ".cmake", ".nix",
+    ".py",
+    ".rb",
+    ".sh",
+    ".bash",
+    ".zsh",
+    ".yml",
+    ".yaml",
+    ".toml",
+    ".r",
+    ".pl",
+    ".ex",
+    ".exs",
+    ".tf",
+    ".cfg",
+    ".ini",
+    ".dockerfile",
+    ".mk",
+    ".cmake",
+    ".nix",
 }
 SLASH_COMMENT_EXTS = {
-    ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".go", ".rs", ".java", ".kt", ".kts",
-    ".c", ".h", ".cc", ".cpp", ".hpp", ".cs", ".swift", ".scala", ".dart", ".php",
-    ".vue", ".svelte", ".css", ".scss", ".less", ".proto", ".groovy", ".gradle",
+    ".js",
+    ".jsx",
+    ".ts",
+    ".tsx",
+    ".mjs",
+    ".cjs",
+    ".go",
+    ".rs",
+    ".java",
+    ".kt",
+    ".kts",
+    ".c",
+    ".h",
+    ".cc",
+    ".cpp",
+    ".hpp",
+    ".cs",
+    ".swift",
+    ".scala",
+    ".dart",
+    ".php",
+    ".vue",
+    ".svelte",
+    ".css",
+    ".scss",
+    ".less",
+    ".proto",
+    ".groovy",
+    ".gradle",
 }
 SQL_COMMENT_EXTS = {".sql", ".lua", ".hs", ".elm"}
 JS_EXTS = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte"}
@@ -42,13 +85,36 @@ CODE_EXTS = HASH_COMMENT_EXTS | SLASH_COMMENT_EXTS | SQL_COMMENT_EXTS | {".html"
 FILENAME_EXTS = {"Dockerfile": ".dockerfile", "Makefile": ".mk", "Containerfile": ".dockerfile"}
 
 DEFAULT_EXCLUDES = [
-    "*.lock", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "go.sum", "*.min.js",
-    "*.min.css", "*.map", "*.svg", "*.snap", "*.ipynb", "node_modules/*", "vendor/*",
-    "dist/*", "build/*", ".git/*", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.ico", "*.pdf",
-    "*.woff", "*.woff2", "*.ttf", "*.zip", "*.gz",
+    "*.lock",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "go.sum",
+    "*.min.js",
+    "*.min.css",
+    "*.map",
+    "*.svg",
+    "*.snap",
+    "*.ipynb",
+    "node_modules/*",
+    "vendor/*",
+    "dist/*",
+    "build/*",
+    ".git/*",
+    "*.png",
+    "*.jpg",
+    "*.jpeg",
+    "*.gif",
+    "*.ico",
+    "*.pdf",
+    "*.woff",
+    "*.woff2",
+    "*.ttf",
+    "*.zip",
+    "*.gz",
 ]
 
-EMOJI = "[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F000-\U0001F2FF⭐✅❌]"
+EMOJI = "[\U0001f300-\U0001faff\U00002600-\U000027bf\U0001f000-\U0001f2ff⭐✅❌]"
 
 
 @dataclass(frozen=True)
@@ -78,88 +144,198 @@ BUZZWORDS = (
 )
 
 RULES: list[Rule] = [
-    Rule("merge-marker", "error", _r(r"^(<{7}|>{7})( |$)", 0),
-         "unresolved merge conflict marker", "resolve the conflict"),
-    Rule("merge-marker", "error", _r(r"^={7}$", 0),
-         "unresolved merge conflict marker", "resolve the conflict",
-         skip_exts=frozenset(PROSE_EXTS)),
-    Rule("secret", "error",
-         _r(r"-----BEGIN ((RSA|EC|DSA|OPENSSH|PGP) )?PRIVATE KEY( BLOCK)?-----|"
+    Rule(
+        "merge-marker", "error", _r(r"^(<{7}|>{7})( |$)", 0), "unresolved merge conflict marker", "resolve the conflict"
+    ),
+    Rule(
+        "merge-marker",
+        "error",
+        _r(r"^={7}$", 0),
+        "unresolved merge conflict marker",
+        "resolve the conflict",
+        skip_exts=frozenset(PROSE_EXTS),
+    ),
+    Rule(
+        "secret",
+        "error",
+        _r(
+            r"-----BEGIN ((RSA|EC|DSA|OPENSSH|PGP) )?PRIVATE KEY( BLOCK)?-----|"
             r"\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{40,}\b|"
             r"\bsk-ant-[A-Za-z0-9_\-]{20,}|\bsk-(proj-)?[A-Za-z0-9]{32,}\b|"
-            r"\bxox[abprs]-[A-Za-z0-9-]{10,}|\bAIza[0-9A-Za-z_\-]{35}\b", 0),
-         "looks like a secret or private key", "remove it, rotate the credential, load it from the environment"),
-    Rule("placeholder", "error",
-         _r(r"\bTODO:?\s*(implement|add (the )?(logic|implementation)|fill in)|your (code|logic|implementation) here|"
+            r"\bxox[abprs]-[A-Za-z0-9-]{10,}|\bAIza[0-9A-Za-z_\-]{35}\b",
+            0,
+        ),
+        "looks like a secret or private key",
+        "remove it, rotate the credential, load it from the environment",
+    ),
+    Rule(
+        "placeholder",
+        "error",
+        _r(
+            r"\bTODO:?\s*(implement|add (the )?(logic|implementation)|fill in)|your (code|logic|implementation) here|"
             r"\brest of (the )?(code|implementation|file|function)\b|\.\.\.\s*(existing|other|remaining|previous) code|"
             r"(existing|remaining|other) code (remains|stays) (the same|unchanged)|\bimplementation goes here\b|"
-            r"\badd (more|your|additional) (logic|code|cases) (here|as needed)\b"),
-         "placeholder left in finished code", "finish the implementation or state the gap in the PR",
-         scope="comment"),
-    Rule("not-implemented", "warning",
-         _r(r"raise NotImplementedError|throw new Error\(\s*['\"`]not implemented|\bunimplemented!\(|\btodo!\(|"
-            r"panic\(\s*\"not implemented"),
-         "not-implemented stub", "implement it, or mark the method abstract (slop-ok if intentional)",
-         scope="code"),
-    Rule("conversation-leak", "error",
-         _r(r"\bhere('s| is) (the|your) (updated|complete|full|modified|revised|corrected|final)\b|"
+            r"\badd (more|your|additional) (logic|code|cases) (here|as needed)\b"
+        ),
+        "placeholder left in finished code",
+        "finish the implementation or state the gap in the PR",
+        scope="comment",
+    ),
+    Rule(
+        "not-implemented",
+        "warning",
+        _r(
+            r"raise NotImplementedError|throw new Error\(\s*['\"`]not implemented|\bunimplemented!\(|\btodo!\(|"
+            r"panic\(\s*\"not implemented"
+        ),
+        "not-implemented stub",
+        "implement it, or mark the method abstract (slop-ok if intentional)",
+        scope="code",
+    ),
+    Rule(
+        "conversation-leak",
+        "error",
+        _r(
+            r"\bhere('s| is) (the|your) (updated|complete|full|modified|revised|corrected|final)\b|"
             r"\bI hope this helps\b|\bas an AI\b|\bas a (large )?language model\b|^\W*(certainly|absolutely|sure)[!,]\s|"
             r"\blet me know if you\b|\bI'?ve (updated|added|modified|refactored|fixed) (the|your)\b|"
-            r"\bgreat question\b|\byou'?re absolutely right\b"),
-         "text addressed to a chat user leaked into the code", "delete it", scope="comment"),
-    Rule("swallowed-exception", "warning",
-         _r(r"^\s*except(\s+(Exception|BaseException))?(\s+as\s+\w+)?\s*:\s*(pass|\.\.\.)\s*(#.*)?$"),
-         "exception swallowed silently", "handle it, log it with context, or let it propagate",
-         scope="code", exts=frozenset({".py"})),
-    Rule("swallowed-exception", "warning",
-         _r(r"catch\s*(\([^)]*\))?\s*\{\s*\}|\.catch\(\s*\(\s*\w*\s*\)\s*=>\s*(\{\s*\}|null|undefined)\s*\)"),
-         "exception swallowed silently", "handle it, log it with context, or let it propagate",
-         scope="code", exts=frozenset(JS_EXTS | {".java", ".kt", ".cs", ".php", ".dart", ".swift"})),
-    Rule("debug-leftover", "warning",
-         _r(r"\bconsole\.(log|debug|trace)\(|^\s*debugger;?\s*$", 0),
-         "debug output left in", "remove it or use the project logger",
-         scope="code", exts=frozenset(JS_EXTS)),
-    Rule("debug-leftover", "warning",
-         _r(r"^\s*breakpoint\(\)|\bpdb\.set_trace\(|^\s*import i?pdb\b|"
-            r"^\s*print\(\s*f?['\"](debug|here|>>>|-{3,}|xxx)|^\s*print\(\s*f['\"][^'\"]*\{[^}]+=\}", re.IGNORECASE),
-         "debug output left in", "remove it or use the logging module",
-         scope="code", exts=frozenset({".py"})),
-    Rule("debug-leftover", "warning",
-         _r(r"\bdbg!\(|fmt\.Print(ln|f)?\(\s*\"(debug|here)|\bSystem\.out\.println\(\s*\"(debug|here)|\bvar_dump\(|\bdd\("),
-         "debug output left in", "remove it or use the project logger", scope="code"),
-    Rule("ts-escape-hatch", "warning",
-         _r(r"\bas any\b|:\s*any\b(?!\w)|@ts-ignore|@ts-nocheck|eslint-disable(-next-line|-line)?(?![^\n]*--)\s*([\w@/-]+)?\s*(\*/)?\s*$", 0),
-         "type or lint escape hatch without a reason", "fix the type; or use @ts-expect-error / eslint-disable with '-- reason'",
-         scope="line", exts=frozenset(JS_EXTS)),
-    Rule("ts-escape-hatch", "warning",
-         _r(r"#\s*type:\s*ignore(?!\[)|#\s*noqa\s*$|#\s*pyright:\s*ignore(?!\[)", 0),
-         "blanket type/lint suppression", "suppress the specific code, e.g. '# type: ignore[attr-defined]'",
-         scope="line", exts=frozenset({".py"})),
-    Rule("narration-comment", "warning",
-         _r(r"^\s*(step \d+\s*[:.)-]|now,? (we|let'?s|I)\b|first,? (we|let'?s|I)\b|next,? (we|let'?s|I)\b|"
-            r"then,? (we|let'?s)\b|finally,? (we|let'?s|I)\b|let'?s\b|here we\b|we (now|then) (need to|have to|will)\b)"),
-         "comment narrates steps instead of explaining why", "delete it, or rewrite it as the reason behind the code",
-         scope="comment", skip_exts=frozenset(PROSE_EXTS)),
-    Rule("obvious-comment", "info",
-         _r(r"^\s*((increment|decrement)s? (the )?(counter|count|index|i|j)\b|return(s)? (the )?(result|value)\s*\.?$|"
+            r"\bgreat question\b|\byou'?re absolutely right\b"
+        ),
+        "text addressed to a chat user leaked into the code",
+        "delete it",
+        scope="comment",
+    ),
+    Rule(
+        "swallowed-exception",
+        "warning",
+        _r(r"^\s*except(\s+(Exception|BaseException))?(\s+as\s+\w+)?\s*:\s*(pass|\.\.\.)\s*(#.*)?$"),
+        "exception swallowed silently",
+        "handle it, log it with context, or let it propagate",
+        scope="code",
+        exts=frozenset({".py"}),
+    ),
+    Rule(
+        "swallowed-exception",
+        "warning",
+        _r(r"catch\s*(\([^)]*\))?\s*\{\s*\}|\.catch\(\s*\(\s*\w*\s*\)\s*=>\s*(\{\s*\}|null|undefined)\s*\)"),
+        "exception swallowed silently",
+        "handle it, log it with context, or let it propagate",
+        scope="code",
+        exts=frozenset(JS_EXTS | {".java", ".kt", ".cs", ".php", ".dart", ".swift"}),
+    ),
+    Rule(
+        "debug-leftover",
+        "warning",
+        _r(r"\bconsole\.(log|debug|trace)\(|^\s*debugger;?\s*$", 0),
+        "debug output left in",
+        "remove it or use the project logger",
+        scope="code",
+        exts=frozenset(JS_EXTS),
+    ),
+    Rule(
+        "debug-leftover",
+        "warning",
+        _r(
+            r"^\s*breakpoint\(\)|\bpdb\.set_trace\(|^\s*import i?pdb\b|"
+            r"^\s*print\(\s*f?['\"](debug|here|>>>|-{3,}|xxx)|^\s*print\(\s*f['\"][^'\"]*\{[^}]+=\}",
+            re.IGNORECASE,
+        ),
+        "debug output left in",
+        "remove it or use the logging module",
+        scope="code",
+        exts=frozenset({".py"}),
+    ),
+    Rule(
+        "debug-leftover",
+        "warning",
+        _r(
+            r"\bdbg!\(|fmt\.Print(ln|f)?\(\s*\"(debug|here)|\bSystem\.out\.println\(\s*\"(debug|here)|\bvar_dump\(|\bdd\("
+        ),
+        "debug output left in",
+        "remove it or use the project logger",
+        scope="code",
+    ),
+    Rule(
+        "ts-escape-hatch",
+        "warning",
+        _r(
+            r"\bas any\b|:\s*any\b(?!\w)|@ts-ignore|@ts-nocheck|eslint-disable(-next-line|-line)?(?![^\n]*--)\s*([\w@/-]+)?\s*(\*/)?\s*$",
+            0,
+        ),
+        "type or lint escape hatch without a reason",
+        "fix the type; or use @ts-expect-error / eslint-disable with '-- reason'",
+        scope="line",
+        exts=frozenset(JS_EXTS),
+    ),
+    Rule(
+        "ts-escape-hatch",
+        "warning",
+        _r(r"#\s*type:\s*ignore(?!\[)|#\s*noqa\s*$|#\s*pyright:\s*ignore(?!\[)", 0),
+        "blanket type/lint suppression",
+        "suppress the specific code, e.g. '# type: ignore[attr-defined]'",
+        scope="line",
+        exts=frozenset({".py"}),
+    ),
+    Rule(
+        "narration-comment",
+        "warning",
+        _r(
+            r"^\s*(step \d+\s*[:.)-]|now,? (we|let'?s|I)\b|first,? (we|let'?s|I)\b|next,? (we|let'?s|I)\b|"
+            r"then,? (we|let'?s)\b|finally,? (we|let'?s|I)\b|let'?s\b|here we\b|we (now|then) (need to|have to|will)\b)"
+        ),
+        "comment narrates steps instead of explaining why",
+        "delete it, or rewrite it as the reason behind the code",
+        scope="comment",
+        skip_exts=frozenset(PROSE_EXTS),
+    ),
+    Rule(
+        "obvious-comment",
+        "info",
+        _r(
+            r"^\s*((increment|decrement)s? (the )?(counter|count|index|i|j)\b|return(s)? (the )?(result|value)\s*\.?$|"
             r"import (the )?(necessary|required|needed) (modules|libraries|packages|dependencies)|"
             r"(define|create|declare) (a |the )?(new )?(function|class|variable|constant)s?\b|"
             r"initiali[sz]e (the )?variables?\b|loop (through|over) (the |each |all )|call (the )?function\b|"
-            r"end of (the )?(function|class|loop|file)\b|constructor\s*$|getter\s*$|setter\s*$)"),
-         "comment restates the code", "delete it", scope="comment", skip_exts=frozenset(PROSE_EXTS)),
-    Rule("buzzword", "info", _r(rf"\b({BUZZWORDS})\b"),
-         "filler buzzword", "say the concrete thing instead", scope="comment"),
-    Rule("emoji-heading", "info", _r(rf"^\s*#{{1,6}}\s.*{EMOJI}", 0),
-         "emoji in a heading", "remove it unless it is the project style",
-         scope="line", exts=frozenset({".md", ".mdx"})),
-    Rule("emoji-heading", "info", _r(EMOJI, 0),
-         "emoji in a code comment", "remove it unless it is the project style",
-         scope="comment", skip_exts=frozenset(PROSE_EXTS)),
+            r"end of (the )?(function|class|loop|file)\b|constructor\s*$|getter\s*$|setter\s*$)"
+        ),
+        "comment restates the code",
+        "delete it",
+        scope="comment",
+        skip_exts=frozenset(PROSE_EXTS),
+    ),
+    Rule(
+        "buzzword",
+        "info",
+        _r(rf"\b({BUZZWORDS})\b"),
+        "filler buzzword",
+        "say the concrete thing instead",
+        scope="comment",
+    ),
+    Rule(
+        "emoji-heading",
+        "info",
+        _r(rf"^\s*#{{1,6}}\s.*{EMOJI}", 0),
+        "emoji in a heading",
+        "remove it unless it is the project style",
+        scope="line",
+        exts=frozenset({".md", ".mdx"}),
+    ),
+    Rule(
+        "emoji-heading",
+        "info",
+        _r(EMOJI, 0),
+        "emoji in a code comment",
+        "remove it unless it is the project style",
+        scope="comment",
+        skip_exts=frozenset(PROSE_EXTS),
+    ),
 ]
 
 COMMENTED_CODE = _r(
     r"^(import |from \S+ import |def |class |return\b|if .*:$|for .*:$|while .*:$|"
-    r"(const|let|var|function|export|async) |[\w.\[\]]+\s*=\s*[^=]|[\w.]+\(.*\);?$|\}\s*$|.*;\s*$|.*\{\s*$)", 0)
+    r"(const|let|var|function|export|async) |[\w.\[\]]+\s*=\s*[^=]|[\w.]+\(.*\);?$|\}\s*$|.*;\s*$|.*\{\s*$)",
+    0,
+)
 
 
 @dataclass
@@ -198,7 +374,7 @@ def comment_text(line: str, ext: str) -> str | None:
         if stripped.startswith(marker):
             if marker == "*" and stripped.startswith("*/"):
                 return None
-            body = stripped[len(marker):]
+            body = stripped[len(marker) :]
             if marker == "#" and body.startswith("!"):  # shebang
                 return None
             body = body.strip()
@@ -211,7 +387,7 @@ def comment_text(line: str, ext: str) -> str | None:
         for match in re.finditer(r"\s" + re.escape(marker) + r"\s", line):
             before = line[: match.start()]
             if before.count('"') % 2 == 0 and before.count("'") % 2 == 0 and before.count("`") % 2 == 0:
-                return line[match.end():].strip()
+                return line[match.end() :].strip()
     return None
 
 
@@ -248,16 +424,16 @@ def check_line(path: str, lineno: int, line: str, rules: list[Rule]) -> list[Fin
             continue
         if rule.pattern.search(target):
             seen.add(rule.id)
-            findings.append(Finding(path, lineno, rule.id, rule.severity, rule.message, rule.fix,
-                                    line.strip()[:160]))
+            findings.append(Finding(path, lineno, rule.id, rule.severity, rule.message, rule.fix, line.strip()[:160]))
     return findings
 
 
 MULTILINE_RULES = {"swallowed-exception", "commented-out-code"}
 
 
-def check_block(path: str, lines: list[tuple[int, str]], rules: list[Rule],
-                enabled: set[str] | None = None) -> list[Finding]:
+def check_block(
+    path: str, lines: list[tuple[int, str]], rules: list[Rule], enabled: set[str] | None = None
+) -> list[Finding]:
     """Check lines of one file, including the multi-line rules."""
     if enabled is None:
         enabled = {r.id for r in rules} | MULTILINE_RULES
@@ -273,18 +449,34 @@ def check_block(path: str, lines: list[tuple[int, str]], rules: list[Rule],
             if re.match(r"^\s*except(\s+(Exception|BaseException))?(\s+as\s+\w+)?\s*:\s*(#.*)?$", text):
                 nxt = by_no.get(lineno + 1, "")
                 if re.match(r"^\s*(pass|\.\.\.)\s*(#.*)?$", nxt) and "slop-ok" not in text + nxt:
-                    findings.append(Finding(path, lineno, "swallowed-exception", "warning",
-                                            "exception swallowed silently",
-                                            "handle it, log it with context, or let it propagate", text.strip()))
+                    findings.append(
+                        Finding(
+                            path,
+                            lineno,
+                            "swallowed-exception",
+                            "warning",
+                            "exception swallowed silently",
+                            "handle it, log it with context, or let it propagate",
+                            text.strip(),
+                        )
+                    )
 
     if "commented-out-code" in enabled and ext in CODE_EXTS:
         run: list[int] = []
 
         def flush():
             if len(run) >= 3:
-                findings.append(Finding(path, run[0], "commented-out-code", "info",
-                                        f"{len(run)} lines of commented-out code",
-                                        "delete it; git history keeps it", by_no[run[0]].strip()))
+                findings.append(
+                    Finding(
+                        path,
+                        run[0],
+                        "commented-out-code",
+                        "info",
+                        f"{len(run)} lines of commented-out code",
+                        "delete it; git history keeps it",
+                        by_no[run[0]].strip(),
+                    )
+                )
 
         prev = None
         for lineno, text in lines:
@@ -305,9 +497,9 @@ def check_block(path: str, lines: list[tuple[int, str]], rules: list[Rule],
 
 # --- input collection ------------------------------------------------------
 
+
 def git(args: list[str], cwd: Path | None = None) -> str:
-    result = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True,
-                            encoding="utf-8", errors="replace")
+    result = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or f"git {' '.join(args)} failed")
     return result.stdout
@@ -342,8 +534,9 @@ def iter_paths(paths: Iterable[str]) -> Iterator[Path]:
         path = Path(p)
         if path.is_dir():
             for child in sorted(path.rglob("*")):
-                if child.is_file() and not any(part in {".git", "node_modules", ".venv", "venv", "__pycache__"}
-                                               for part in child.parts):
+                if child.is_file() and not any(
+                    part in {".git", "node_modules", ".venv", "venv", "__pycache__"} for part in child.parts
+                ):
                     yield child
         elif path.is_file():
             yield path
@@ -384,6 +577,7 @@ def excluded(path: str, patterns: list[str]) -> bool:
 
 # --- output ----------------------------------------------------------------
 
+
 def render_text(findings: list[Finding], fail_level: str) -> str:
     if not findings:
         return "good-help slop check: no findings."
@@ -394,8 +588,10 @@ def render_text(findings: list[Finding], fail_level: str) -> str:
         out.append(f"    fix: {f.fix}")
     counts = {s: sum(1 for f in findings if f.severity == s) for s in ("error", "warning", "info")}
     out.append("")
-    out.append(f"good-help slop check: {counts['error']} error(s), {counts['warning']} warning(s), "
-               f"{counts['info']} info. Failing at: {fail_level}.")
+    out.append(
+        f"good-help slop check: {counts['error']} error(s), {counts['warning']} warning(s), "
+        f"{counts['info']} info. Failing at: {fail_level}."
+    )
     out.append("Silence a deliberate case with a 'slop-ok: <reason>' comment on that line.")
     return "\n".join(out)
 
@@ -409,10 +605,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--format", choices=("text", "json"), default="text")
     parser.add_argument("--strict", action="store_true", help="fail on warnings too")
     parser.add_argument("--fail-on", choices=("error", "warning", "info"), help="lowest severity that fails")
-    parser.add_argument("--min-severity", choices=("error", "warning", "info"), default="info",
-                        help="lowest severity to report")
-    parser.add_argument("--disable", default=os.environ.get("GOOD_HELP_SLOP_DISABLE", ""),
-                        help="comma-separated rule ids to skip")
+    parser.add_argument(
+        "--min-severity", choices=("error", "warning", "info"), default="info", help="lowest severity to report"
+    )
+    parser.add_argument(
+        "--disable", default=os.environ.get("GOOD_HELP_SLOP_DISABLE", ""), help="comma-separated rule ids to skip"
+    )
     parser.add_argument("--exclude", action="append", default=[], help="glob to skip (repeatable)")
     parser.add_argument("--list-rules", action="store_true", help="print rule ids and exit")
     args = parser.parse_args(argv)
@@ -439,7 +637,9 @@ def main(argv: list[str] | None = None) -> int:
     blocks: dict[str, list[tuple[int, str]]] = {}
     try:
         if args.staged:
-            blocks = parse_diff(git(["diff", "--cached", "--no-color", "--no-ext-diff", "-U0", "--diff-filter=ACMR"], root))
+            blocks = parse_diff(
+                git(["diff", "--cached", "--no-color", "--no-ext-diff", "-U0", "--diff-filter=ACMR"], root)
+            )
         elif args.base:
             base = git(["merge-base", args.base, "HEAD"], root).strip()
             blocks = parse_diff(git(["diff", "--no-color", "--no-ext-diff", "-U0", "--diff-filter=ACMR", base], root))

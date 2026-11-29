@@ -19,8 +19,12 @@ class SpecCoverageTests(unittest.TestCase):
     def test_all_styles_of_reference_count(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            write(root, "specs/orders.md", "- **AC-ORDERS-001**: create\n- **AC-ORDERS-002**: reject\n"
-                                           "- **AC-ORDERS-003**: list\n- **AC-ORDERS-004**: tag\n")
+            write(
+                root,
+                "specs/orders.md",
+                "- **AC-ORDERS-001**: create\n- **AC-ORDERS-002**: reject\n"
+                "- **AC-ORDERS-003**: list\n- **AC-ORDERS-004**: tag\n",
+            )
             write(root, "specs/TEMPLATE.md", "- **AC-AREA-001**: ignored template\n")
             write(root, "tests/test_orders.py", '@pytest.mark.spec("AC-ORDERS-001")\ndef test_create(): ...\n')
             write(root, "web/orders.spec.ts", 'test("AC-ORDERS-002: rejects bad input", () => {})\n')

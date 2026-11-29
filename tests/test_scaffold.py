@@ -30,9 +30,13 @@ class ScaffoldTests(unittest.TestCase):
         return (self.root / rel).read_text()
 
     def test_python_uv_project(self):
-        write(self.root, "pyproject.toml", '[project]\nname="x"\ndependencies=["fastapi"]\n'
-                                           '[dependency-groups]\ndev=["pytest","pytest-cov","ruff","pytest-benchmark"]\n'
-                                           "[tool.mypy]\nstrict=true\n")
+        write(
+            self.root,
+            "pyproject.toml",
+            '[project]\nname="x"\ndependencies=["fastapi"]\n'
+            '[dependency-groups]\ndev=["pytest","pytest-cov","ruff","pytest-benchmark"]\n'
+            "[tool.mypy]\nstrict=true\n",
+        )
         write(self.root, "uv.lock")
         write(self.root, "tests/acceptance/test_a.py")
         run(self.root, "--all")
@@ -67,10 +71,16 @@ class ScaffoldTests(unittest.TestCase):
         self.assertIn("pytest-cov", out)
 
     def test_node_project_uses_only_existing_scripts_and_tools(self):
-        write(self.root, "package.json", json.dumps({
-            "devDependencies": {"eslint": "9", "typescript": "5", "vitest": "3"},
-            "scripts": {"lint": "eslint .", "test": "vitest run"},
-        }))
+        write(
+            self.root,
+            "package.json",
+            json.dumps(
+                {
+                    "devDependencies": {"eslint": "9", "typescript": "5", "vitest": "3"},
+                    "scripts": {"lint": "eslint .", "test": "vitest run"},
+                }
+            ),
+        )
         write(self.root, "package-lock.json", "{}")
         write(self.root, ".nvmrc", "22\n")
         run(self.root, "--ci-tests", "--ci-bench", "--pre-commit")

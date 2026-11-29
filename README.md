@@ -46,7 +46,7 @@ Ask the agent in plain language, for example:
 - "Review my staged changes for AI slop before I commit"
 - "Create a CI workflow that runs our specs and benchmarks on every PR"
 
-The scripts also work on their own, with only the Python 3.9+ standard library:
+The scripts also work on their own, with only the Python 3.10+ standard library:
 
 ```bash
 python3 skills/good-help/scripts/detect_stack.py .

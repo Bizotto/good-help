@@ -134,6 +134,7 @@ def filter_hooks(fragment: str, keep: set[str]) -> str:
 
 # --- stack helpers ---------------------------------------------------------
 
+
 def node_pm(info: dict, root: Path) -> str:
     pm = next((p for p in info["package_managers"] if p in NODE_INSTALL), "npm")
     if pm == "yarn" and not (root / ".yarnrc.yml").exists():
@@ -164,7 +165,9 @@ def node_ci_steps(info: dict, root: Path, plan: Plan) -> list[str]:
     for label, candidates in NODE_STEPS:
         script = next((c for c in candidates if c in scripts), None)
         if script is None:
-            plan.hints.append(f'node: no {"/".join(candidates)} script in package.json, so the "{label}" step was left out.')
+            plan.hints.append(
+                f'node: no {"/".join(candidates)} script in package.json, so the "{label}" step was left out.'
+            )
             continue
         if label.startswith("Acceptance") and "playwright" in info["test_tools"]:
             steps += ["- name: Install Playwright browsers", "  run: npx playwright install --with-deps"]
@@ -177,8 +180,13 @@ def python_env(info: dict, root: Path) -> tuple[list[str], str, str]:
     pms = info["package_managers"]
     if "uv" in pms:
         install = "uv sync --all-extras"
-        steps = ["- uses: astral-sh/setup-uv@v6", "  with:", "    enable-cache: true",
-                 "- name: Install dependencies", f"  run: {install}"]
+        steps = [
+            "- uses: astral-sh/setup-uv@v6",
+            "  with:",
+            "    enable-cache: true",
+            "- name: Install dependencies",
+            f"  run: {install}",
+        ]
         return steps, "uv run ", install
     setup = ["- uses: actions/setup-python@v5", "  with:", '    python-version: "3.12"']
     if "poetry" in pms:
@@ -207,6 +215,7 @@ def rust_setup() -> list[str]:
 
 # --- generators ------------------------------------------------------------
 
+
 def gen_pre_commit(info: dict, plan: Plan, tools_dir: str) -> None:
     stacks, linters = info["stacks"], set(info["linters"])
     parts = [asset("pre-commit/base.yaml")]
@@ -214,7 +223,9 @@ def gen_pre_commit(info: dict, plan: Plan, tools_dir: str) -> None:
         frag = asset("pre-commit/python.yaml")
         keep = {"ruff-check", "ruff-format"} | ({"mypy"} if "mypy" in linters else set())
         if "mypy" not in linters:
-            plan.hints.append("python: no mypy config found, so the mypy hook was left out. Add mypy or pyright for type checking.")
+            plan.hints.append(
+                "python: no mypy config found, so the mypy hook was left out. Add mypy or pyright for type checking."
+            )
         parts.append(_filter_repos(frag, keep))
     if "node" in stacks:
         if "biome" in linters:
@@ -224,7 +235,9 @@ def gen_pre_commit(info: dict, plan: Plan, tools_dir: str) -> None:
             if keep:
                 parts.append(filter_hooks(asset("pre-commit/node.yaml"), keep))
             else:
-                plan.hints.append("node: no ESLint, Prettier or Biome found. Add one (Biome is a fast all-in-one choice), then rerun.")
+                plan.hints.append(
+                    "node: no ESLint, Prettier or Biome found. Add one (Biome is a fast all-in-one choice), then rerun."
+                )
     if "go" in stacks:
         parts.append(asset("pre-commit/go.yaml"))
     if "rust" in stacks:
@@ -258,7 +271,9 @@ def copy_tool(plan: Plan, name: str, tools_dir: str) -> None:
 
 def gen_pr_template(plan: Plan, base: str, tools_dir: str) -> None:
     content = asset("github/pull_request_template.md")
-    content = content.replace("tools/slop_check.py --base origin/main", f"{tools_dir}/slop_check.py --base origin/{base}")
+    content = content.replace(
+        "tools/slop_check.py --base origin/main", f"{tools_dir}/slop_check.py --base origin/{base}"
+    )
     plan.write(".github/pull_request_template.md", content)
 
 
@@ -271,8 +286,11 @@ def gen_specs(info: dict, plan: Plan) -> None:
 
 
 def test_dirs(root: Path, info: dict) -> list[str]:
-    found = [d for d in ("tests", "test", "e2e", "src", "app", "lib", "pkg", "internal", "cmd", "spec")
-             if (root / d).is_dir() and d != specs_dir(info)]
+    found = [
+        d
+        for d in ("tests", "test", "e2e", "src", "app", "lib", "pkg", "internal", "cmd", "spec")
+        if (root / d).is_dir() and d != specs_dir(info)
+    ]
     return found or ["."]
 
 
@@ -297,7 +315,9 @@ def gen_ci_tests(info: dict, root: Path, plan: Plan, base: str, tools_dir: str) 
         if not (root / "tests" / "acceptance").is_dir():
             job = job.replace(" --ignore=tests/acceptance", "")
             job = drop_step(job, "Acceptance tests (specs)")
-            plan.hints.append("python: no tests/acceptance folder, so the acceptance step was left out. Put spec tests there.")
+            plan.hints.append(
+                "python: no tests/acceptance folder, so the acceptance step was left out. Put spec tests there."
+            )
         parts.append("\n" + job)
 
     if "node" in stacks:
@@ -342,15 +362,18 @@ def bench_profile(info: dict, root: Path, plan: Plan) -> tuple[str, list[str], s
             cmd = 'npx vitest bench --run --outputJson "$BENCH_OUT"'
         else:
             cmd = f"{NODE_RUN[pm]} bench"
-            plan.hints.append('node: the bench command must write results to "$BENCH_OUT"; vitest bench --outputJson is supported.')
+            plan.hints.append(
+                'node: the bench command must write results to "$BENCH_OUT"; vitest bench --outputJson is supported.'
+            )
         return stack, node_setup(info, root), NODE_INSTALL[pm], cmd
     if stack == "go":
         return stack, go_setup(), "true", "go test -run '^$' -bench . -benchmem -count 10 ./... | tee \"$BENCH_OUT\""
     return stack, rust_setup(), "true", 'cargo bench -- --output-format bencher | tee "$BENCH_OUT"'
 
 
-def gen_ci_bench(info: dict, root: Path, plan: Plan, base: str, tools_dir: str,
-                 bench_cmd: str | None, higher: bool) -> None:
+def gen_ci_bench(
+    info: dict, root: Path, plan: Plan, base: str, tools_dir: str, bench_cmd: str | None, higher: bool
+) -> None:
     stack, setup, install, cmd = bench_profile(info, root, plan)
     cmd = bench_cmd or cmd
     paths = [*BENCH_PATHS[stack], ".github/workflows/benchmarks.yml"]
@@ -420,7 +443,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.all:
         args.pre_commit = args.pr_template = args.specs = args.ci_tests = args.ci_bench = args.dependabot = True
     elif not any(chosen):
-        parser.error("choose at least one of --pre-commit --pr-template --specs --ci-tests --ci-bench --dependabot --all")
+        parser.error(
+            "choose at least one of --pre-commit --pr-template --specs --ci-tests --ci-bench --dependabot --all"
+        )
 
     info = detect(root)
     plan = Plan(root=root, dry_run=args.dry_run, force=args.force)

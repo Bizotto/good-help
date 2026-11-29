@@ -27,44 +27,75 @@ INDEX = SKILL_DIR / "INDEX.md"
 # Task -> sections to read, in order. (file stem, H2 heading). Validated on build.
 ROUTES: list[tuple[str, list[tuple[str, str]]]] = [
     ("Unfamiliar repo (do this first)", [("architecture", "Respecting an existing architecture")]),
-    ("Start a new project", [("architecture", "New project defaults"),
-                             ("architecture", "ADRs"),
-                             ("pre-commit", "Setup")]),
-    ("Where new code goes / module boundaries", [("architecture", "Recognising common styles"),
-                                                 ("architecture", "Boundaries and dependencies")]),
-    ("Backend endpoint or service", [("backend", "API design"), ("backend", "Validation and errors"),
-                                     ("backend", "Testing the backend")]),
+    (
+        "Start a new project",
+        [("architecture", "New project defaults"), ("architecture", "ADRs"), ("pre-commit", "Setup")],
+    ),
+    (
+        "Where new code goes / module boundaries",
+        [("architecture", "Recognising common styles"), ("architecture", "Boundaries and dependencies")],
+    ),
+    (
+        "Backend endpoint or service",
+        [("backend", "API design"), ("backend", "Validation and errors"), ("backend", "Testing the backend")],
+    ),
     ("Database, migrations, transactions", [("backend", "Data and persistence")]),
     ("Security review (auth, secrets, input)", [("backend", "Security"), ("frontend", "Security")]),
     ("Timeouts, retries, jobs, logging", [("backend", "Reliability"), ("backend", "Observability")]),
-    ("UI page or component", [("frontend", "Structure and components"), ("frontend", "State and data fetching"),
-                              ("frontend", "Accessibility")]),
+    (
+        "UI page or component",
+        [
+            ("frontend", "Structure and components"),
+            ("frontend", "State and data fetching"),
+            ("frontend", "Accessibility"),
+        ],
+    ),
     ("Forms", [("frontend", "Forms and validation")]),
     ("Frontend tests", [("frontend", "Testing the frontend")]),
     ("Frontend performance or bundle size", [("frontend", "Performance"), ("ci-benchmarks", "Frontend budgets")]),
-    ("Feature that calls an LLM", [("ai-engineering", "Architecture of an LLM feature"),
-                                   ("ai-engineering", "Prompts as code"),
-                                   ("ai-engineering", "Structured output and tools"),
-                                   ("ai-engineering", "Guardrails and security")]),
+    (
+        "Feature that calls an LLM",
+        [
+            ("ai-engineering", "Architecture of an LLM feature"),
+            ("ai-engineering", "Prompts as code"),
+            ("ai-engineering", "Structured output and tools"),
+            ("ai-engineering", "Guardrails and security"),
+        ],
+    ),
     ("RAG / retrieval", [("ai-engineering", "Retrieval (RAG)")]),
     ("Agent loop or tool use", [("ai-engineering", "Agents")]),
     ("LLM evals and eval gate in CI", [("ai-engineering", "Evals"), ("ci-benchmarks", "LLM eval gates")]),
-    ("Writing code as an agent (once per session)", [("ai-assisted-dev", "While writing"),
-                                                     ("ai-assisted-dev", "After writing")]),
+    (
+        "Writing code as an agent (once per session)",
+        [("ai-assisted-dev", "While writing"), ("ai-assisted-dev", "After writing")],
+    ),
     ("README, docs or PR prose", [("ai-assisted-dev", "Writing prose")]),
     ("Set up pre-commit", [("pre-commit", "Setup"), ("pre-commit", "Hooks by stack")]),
     ("Check for AI slop", [("ai-slop", "Running the checker"), ("ai-slop", "Judgement calls")]),
     ("Commit message", [("pull-requests", "Commits")]),
-    ("Open a pull request", [("pull-requests", "Self-review checklist"), ("pull-requests", "Writing the description"),
-                             ("pull-requests", "Opening the PR")]),
-    ("Review a pull request", [("pull-requests", "Reviewing others' PRs"),
-                               ("ai-slop", "Judgement calls")]),
+    (
+        "Open a pull request",
+        [
+            ("pull-requests", "Self-review checklist"),
+            ("pull-requests", "Writing the description"),
+            ("pull-requests", "Opening the PR"),
+        ],
+    ),
+    ("Review a pull request", [("pull-requests", "Reviewing others' PRs"), ("ai-slop", "Judgement calls")]),
     ("Write a spec / acceptance criteria", [("ci-specs", "Writing a spec"), ("ci-specs", "From spec to tests")]),
-    ("CI for tests and specs", [("ci-specs", "The tests workflow"), ("ci-specs", "Traceability check"),
-                                ("ci-specs", "Test pyramid in CI")]),
+    (
+        "CI for tests and specs",
+        [("ci-specs", "The tests workflow"), ("ci-specs", "Traceability check"), ("ci-specs", "Test pyramid in CI")],
+    ),
     ("Flaky tests", [("ci-specs", "Flaky tests")]),
-    ("CI for benchmarks", [("ci-benchmarks", "Getting stable numbers"), ("ci-benchmarks", "Comparing base vs PR"),
-                           ("ci-benchmarks", "The benchmarks workflow")]),
+    (
+        "CI for benchmarks",
+        [
+            ("ci-benchmarks", "Getting stable numbers"),
+            ("ci-benchmarks", "Comparing base vs PR"),
+            ("ci-benchmarks", "The benchmarks workflow"),
+        ],
+    ),
 ]
 
 ASSETS: list[tuple[str, str]] = [
@@ -90,8 +121,6 @@ def estimate_tokens(text: str) -> int:
     return max(1, round(len(text) / 4))
 
 
-
-
 def parse_sections(path: Path) -> list[Section]:
     lines = path.read_text(encoding="utf-8").splitlines()
     heads: list[tuple[int, str]] = []
@@ -106,7 +135,7 @@ def parse_sections(path: Path) -> list[Section]:
         end = heads[i + 1][0] - 1 if i + 1 < len(heads) else len(lines)
         while end > start and not lines[end - 1].strip():
             end -= 1
-        sections.append(Section(path.name, title, start, end, estimate_tokens("\n".join(lines[start - 1:end]))))
+        sections.append(Section(path.name, title, start, end, estimate_tokens("\n".join(lines[start - 1 : end]))))
     return sections
 
 
@@ -142,7 +171,7 @@ def build() -> str:
             parts.append(f"{sec.file}:{sec.start}-{sec.end} {sec.title}")
         out.append(f"- **{task}**: " + "; ".join(parts))
 
-    out += ["", "## Scripts", "", "Run from the skill directory. Python 3.9+, standard library only.", ""]
+    out += ["", "## Scripts", "", "Run from the skill directory. Python 3.10+, standard library only.", ""]
     for script in sorted(SCRIPTS.glob("*.py")):
         out.append(f"- `scripts/{script.name}`: {script_purpose(script)}")
 
@@ -174,7 +203,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if current != content:
         INDEX.write_text(content, encoding="utf-8")
-        print(f"wrote {INDEX.relative_to(SKILL_DIR.parent.parent) if SKILL_DIR.parent.parent in INDEX.parents else INDEX}")
+        print(
+            f"wrote {INDEX.relative_to(SKILL_DIR.parent.parent) if SKILL_DIR.parent.parent in INDEX.parents else INDEX}"
+        )
     else:
         print("INDEX.md already up to date.")
     return 0

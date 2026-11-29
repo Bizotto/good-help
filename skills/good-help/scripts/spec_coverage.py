@@ -59,8 +59,9 @@ def collect_spec_ids(spec_roots: list[Path], pattern: re.Pattern) -> dict[str, s
     return ids
 
 
-def collect_test_refs(test_roots: list[Path], pattern: re.Pattern,
-                      exclude: list[Path] | None = None) -> dict[str, set[str]]:
+def collect_test_refs(
+    test_roots: list[Path], pattern: re.Pattern, exclude: list[Path] | None = None
+) -> dict[str, set[str]]:
     refs: dict[str, set[str]] = {}
     excluded = [e.resolve() for e in exclude or []]
     for path in iter_files(test_roots):
@@ -110,12 +111,17 @@ def main(argv: list[str] | None = None) -> int:
     covered, missing, unknown = match(spec_ids, refs)
 
     if args.format == "json":
-        print(json.dumps({
-            "criteria": len(spec_ids),
-            "covered": {k: sorted(v) for k, v in covered.items() if v},
-            "missing": [{"id": m, "spec": spec_ids[m]} for m in missing],
-            "unknown_refs": {k: sorted(v) for k, v in unknown.items()},
-        }, indent=2))
+        print(
+            json.dumps(
+                {
+                    "criteria": len(spec_ids),
+                    "covered": {k: sorted(v) for k, v in covered.items() if v},
+                    "missing": [{"id": m, "spec": spec_ids[m]} for m in missing],
+                    "unknown_refs": {k: sorted(v) for k, v in unknown.items()},
+                },
+                indent=2,
+            )
+        )
     else:
         done = len(spec_ids) - len(missing)
         print(f"spec coverage: {done}/{len(spec_ids)} acceptance criteria referenced by tests")

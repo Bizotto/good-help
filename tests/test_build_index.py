@@ -35,8 +35,7 @@ class BuildIndexTests(unittest.TestCase):
     def test_check_detects_stale_index(self):
         with tempfile.TemporaryDirectory() as tmp:
             stale = write(Path(tmp), "INDEX.md", "old\n")
-            with mock.patch.object(build_index, "INDEX", stale), \
-                    contextlib.redirect_stderr(io.StringIO()):
+            with mock.patch.object(build_index, "INDEX", stale), contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(build_index.main(["--check"]), 1)
 
 

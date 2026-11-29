@@ -68,7 +68,7 @@ class RuleTests(unittest.TestCase):
 
     def test_buzzword_and_emoji(self):
         self.assertIn("buzzword", rules_hit("README.md", "A seamless way to leverage data."))
-        self.assertIn("emoji-heading", rules_hit("README.md", "## \U0001F680 Features"))
+        self.assertIn("emoji-heading", rules_hit("README.md", "## \U0001f680 Features"))
         self.assertNotIn("buzzword", rules_hit("a.py", "robust = True"))
 
     def test_secret_and_merge_marker(self):
@@ -141,8 +141,13 @@ class CliTests(unittest.TestCase):
     def test_staged_mode_checks_only_added_lines(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",
-                   "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
+            env = {
+                **os.environ,
+                "GIT_AUTHOR_NAME": "t",
+                "GIT_AUTHOR_EMAIL": "t@example.com",
+                "GIT_COMMITTER_NAME": "t",
+                "GIT_COMMITTER_EMAIL": "t@example.com",
+            }
 
             def git(*a):
                 subprocess.run(["git", *a], cwd=root, check=True, capture_output=True, env=env)

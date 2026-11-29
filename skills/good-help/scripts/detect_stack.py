@@ -17,74 +17,169 @@ from pathlib import Path
 
 try:  # Python 3.11+
     import tomllib
-except ImportError:  # pragma: no cover - 3.9/3.10
+except ImportError:  # pragma: no cover - Python 3.10
     tomllib = None
 
 IGNORED_DIRS = {
-    ".git", "node_modules", ".venv", "venv", "env", "__pycache__", "dist", "build",
-    "target", ".next", ".nuxt", ".svelte-kit", "vendor", ".tox", ".mypy_cache",
-    ".ruff_cache", ".pytest_cache", "coverage", ".turbo", ".idea", ".vscode",
+    ".git",
+    "node_modules",
+    ".venv",
+    "venv",
+    "env",
+    "__pycache__",
+    "dist",
+    "build",
+    "target",
+    ".next",
+    ".nuxt",
+    ".svelte-kit",
+    "vendor",
+    ".tox",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".pytest_cache",
+    "coverage",
+    ".turbo",
+    ".idea",
+    ".vscode",
 }
 MAX_DEPTH = 4
 GOOD_HELP_TOOLS = {"slop_check.py", "spec_coverage.py", "bench_compare.py"}
 
 LANGUAGE_BY_EXT = {
-    ".py": "python", ".ts": "typescript", ".tsx": "typescript", ".js": "javascript",
-    ".jsx": "javascript", ".mjs": "javascript", ".cjs": "javascript", ".go": "go",
-    ".rs": "rust", ".java": "java", ".kt": "kotlin", ".rb": "ruby", ".php": "php",
-    ".cs": "csharp", ".swift": "swift", ".vue": "vue", ".svelte": "svelte",
-    ".sh": "shell", ".dart": "dart", ".ex": "elixir", ".exs": "elixir",
+    ".py": "python",
+    ".ts": "typescript",
+    ".tsx": "typescript",
+    ".js": "javascript",
+    ".jsx": "javascript",
+    ".mjs": "javascript",
+    ".cjs": "javascript",
+    ".go": "go",
+    ".rs": "rust",
+    ".java": "java",
+    ".kt": "kotlin",
+    ".rb": "ruby",
+    ".php": "php",
+    ".cs": "csharp",
+    ".swift": "swift",
+    ".vue": "vue",
+    ".svelte": "svelte",
+    ".sh": "shell",
+    ".dart": "dart",
+    ".ex": "elixir",
+    ".exs": "elixir",
 }
 
 NODE_FRAMEWORKS = {
-    "next": "nextjs", "react": "react", "vue": "vue", "nuxt": "nuxt", "svelte": "svelte",
-    "@sveltejs/kit": "sveltekit", "@angular/core": "angular", "solid-js": "solid",
-    "astro": "astro", "@remix-run/react": "remix", "react-router": "react-router",
-    "express": "express", "fastify": "fastify", "@nestjs/core": "nestjs", "hono": "hono",
-    "koa": "koa", "react-native": "react-native", "expo": "expo", "electron": "electron",
-    "vite": "vite", "tailwindcss": "tailwind", "prisma": "prisma", "drizzle-orm": "drizzle",
-    "@trpc/server": "trpc", "graphql": "graphql", "ai": "vercel-ai-sdk",
-    "@anthropic-ai/sdk": "anthropic-sdk", "openai": "openai-sdk", "langchain": "langchain",
-    "@langchain/core": "langchain", "zod": "zod",
+    "next": "nextjs",
+    "react": "react",
+    "vue": "vue",
+    "nuxt": "nuxt",
+    "svelte": "svelte",
+    "@sveltejs/kit": "sveltekit",
+    "@angular/core": "angular",
+    "solid-js": "solid",
+    "astro": "astro",
+    "@remix-run/react": "remix",
+    "react-router": "react-router",
+    "express": "express",
+    "fastify": "fastify",
+    "@nestjs/core": "nestjs",
+    "hono": "hono",
+    "koa": "koa",
+    "react-native": "react-native",
+    "expo": "expo",
+    "electron": "electron",
+    "vite": "vite",
+    "tailwindcss": "tailwind",
+    "prisma": "prisma",
+    "drizzle-orm": "drizzle",
+    "@trpc/server": "trpc",
+    "graphql": "graphql",
+    "ai": "vercel-ai-sdk",
+    "@anthropic-ai/sdk": "anthropic-sdk",
+    "openai": "openai-sdk",
+    "langchain": "langchain",
+    "@langchain/core": "langchain",
+    "zod": "zod",
 }
 NODE_TEST_TOOLS = {
-    "vitest": "vitest", "jest": "jest", "@playwright/test": "playwright", "cypress": "cypress",
-    "mocha": "mocha", "@testing-library/react": "testing-library", "msw": "msw",
+    "vitest": "vitest",
+    "jest": "jest",
+    "@playwright/test": "playwright",
+    "cypress": "cypress",
+    "mocha": "mocha",
+    "@testing-library/react": "testing-library",
+    "msw": "msw",
     "@cucumber/cucumber": "cucumber",
 }
 NODE_LINTERS = {
-    "eslint": "eslint", "prettier": "prettier", "@biomejs/biome": "biome",
-    "typescript": "tsc", "husky": "husky", "lint-staged": "lint-staged",
-    "@commitlint/cli": "commitlint", "lefthook": "lefthook", "size-limit": "size-limit",
+    "eslint": "eslint",
+    "prettier": "prettier",
+    "@biomejs/biome": "biome",
+    "typescript": "tsc",
+    "husky": "husky",
+    "lint-staged": "lint-staged",
+    "@commitlint/cli": "commitlint",
+    "lefthook": "lefthook",
+    "size-limit": "size-limit",
 }
 PY_FRAMEWORKS = {
-    "django": "django", "fastapi": "fastapi", "flask": "flask", "starlette": "starlette",
-    "litestar": "litestar", "sqlalchemy": "sqlalchemy", "pydantic": "pydantic",
-    "celery": "celery", "anthropic": "anthropic-sdk", "openai": "openai-sdk",
-    "langchain": "langchain", "llama-index": "llamaindex", "streamlit": "streamlit",
-    "typer": "typer", "click": "click", "alembic": "alembic",
+    "django": "django",
+    "fastapi": "fastapi",
+    "flask": "flask",
+    "starlette": "starlette",
+    "litestar": "litestar",
+    "sqlalchemy": "sqlalchemy",
+    "pydantic": "pydantic",
+    "celery": "celery",
+    "anthropic": "anthropic-sdk",
+    "openai": "openai-sdk",
+    "langchain": "langchain",
+    "llama-index": "llamaindex",
+    "streamlit": "streamlit",
+    "typer": "typer",
+    "click": "click",
+    "alembic": "alembic",
 }
 PY_TEST_TOOLS = {
-    "pytest": "pytest", "pytest-benchmark": "pytest-benchmark", "hypothesis": "hypothesis",
-    "pytest-bdd": "pytest-bdd", "behave": "behave", "testcontainers": "testcontainers",
-    "playwright": "playwright", "coverage": "coverage", "pytest-cov": "coverage",
+    "pytest": "pytest",
+    "pytest-benchmark": "pytest-benchmark",
+    "hypothesis": "hypothesis",
+    "pytest-bdd": "pytest-bdd",
+    "behave": "behave",
+    "testcontainers": "testcontainers",
+    "playwright": "playwright",
+    "coverage": "coverage",
+    "pytest-cov": "coverage",
 }
 PY_LINTERS = {
-    "ruff": "ruff", "black": "black", "flake8": "flake8", "mypy": "mypy",
-    "pyright": "pyright", "pylint": "pylint", "isort": "isort", "pre-commit": "pre-commit",
+    "ruff": "ruff",
+    "black": "black",
+    "flake8": "flake8",
+    "mypy": "mypy",
+    "pyright": "pyright",
+    "pylint": "pylint",
+    "isort": "isort",
+    "pre-commit": "pre-commit",
 }
 
 ARCH_SIGNALS = {
     "hexagonal-clean": [
-        {"domain"}, {"application", "usecases", "use_cases", "use-cases"},
+        {"domain"},
+        {"application", "usecases", "use_cases", "use-cases"},
         {"infrastructure", "adapters", "infra", "ports"},
     ],
     "layered": [
-        {"controllers", "handlers", "routes", "api"}, {"services", "service"},
+        {"controllers", "handlers", "routes", "api"},
+        {"services", "service"},
         {"repositories", "repository", "dao", "models"},
     ],
     "feature-sliced": [
-        {"shared"}, {"entities"}, {"features"}, {"widgets", "pages", "app"},
+        {"shared"},
+        {"entities"},
+        {"features"},
+        {"widgets", "pages", "app"},
     ],
     "mvc": [{"models"}, {"views", "templates"}, {"controllers"}],
 }
@@ -242,8 +337,13 @@ def detect(root: Path) -> dict:
         stacks.append("go")
         package_managers.append("go-modules")
         gomod = (root / "go.mod").read_text(encoding="utf-8", errors="ignore")
-        for mod, label in {"gin-gonic/gin": "gin", "labstack/echo": "echo", "go-chi/chi": "chi",
-                           "gofiber/fiber": "fiber", "gorm.io/gorm": "gorm"}.items():
+        for mod, label in {
+            "gin-gonic/gin": "gin",
+            "labstack/echo": "echo",
+            "go-chi/chi": "chi",
+            "gofiber/fiber": "fiber",
+            "gorm.io/gorm": "gorm",
+        }.items():
             if mod in gomod:
                 frameworks.add(label)
         test_tools.add("go-test")
@@ -283,32 +383,57 @@ def detect(root: Path) -> dict:
             frameworks.add("laravel")
 
     # Source files without a manifest (scripts, early-stage repos) still count.
-    for lang, stack in (("python", "python"), ("typescript", "node"), ("javascript", "node"),
-                        ("go", "go"), ("rust", "rust")):
+    for lang, stack in (
+        ("python", "python"),
+        ("typescript", "node"),
+        ("javascript", "node"),
+        ("go", "go"),
+        ("rust", "rust"),
+    ):
         if lang in lang_counts and stack not in stacks:
             stacks.append(stack)
 
     for cfg, tool in {
-        "eslint.config.js": "eslint", "eslint.config.mjs": "eslint", "eslint.config.ts": "eslint",
-        ".eslintrc.json": "eslint", ".eslintrc.js": "eslint", ".eslintrc.cjs": "eslint",
-        ".prettierrc": "prettier", "prettier.config.js": "prettier", "biome.json": "biome",
-        "biome.jsonc": "biome", "ruff.toml": "ruff", ".ruff.toml": "ruff", "mypy.ini": "mypy",
-        "pyrightconfig.json": "pyright", ".golangci.yml": "golangci-lint",
-        "rustfmt.toml": "rustfmt", "clippy.toml": "clippy", "lefthook.yml": "lefthook",
-        "commitlint.config.js": "commitlint", ".editorconfig": "editorconfig",
+        "eslint.config.js": "eslint",
+        "eslint.config.mjs": "eslint",
+        "eslint.config.ts": "eslint",
+        ".eslintrc.json": "eslint",
+        ".eslintrc.js": "eslint",
+        ".eslintrc.cjs": "eslint",
+        ".prettierrc": "prettier",
+        "prettier.config.js": "prettier",
+        "biome.json": "biome",
+        "biome.jsonc": "biome",
+        "ruff.toml": "ruff",
+        ".ruff.toml": "ruff",
+        "mypy.ini": "mypy",
+        "pyrightconfig.json": "pyright",
+        ".golangci.yml": "golangci-lint",
+        "rustfmt.toml": "rustfmt",
+        "clippy.toml": "clippy",
+        "lefthook.yml": "lefthook",
+        "commitlint.config.js": "commitlint",
+        ".editorconfig": "editorconfig",
     }.items():
         if cfg in names:
             linters.add(tool)
 
     dirs = _dir_names(root)
-    monorepo_tools = [t for t, marker in {
-        "pnpm-workspaces": "pnpm-workspace.yaml", "turborepo": "turbo.json", "nx": "nx.json",
-        "lerna": "lerna.json",
-    }.items() if (root / marker).exists()]
+    monorepo_tools = [
+        t
+        for t, marker in {
+            "pnpm-workspaces": "pnpm-workspace.yaml",
+            "turborepo": "turbo.json",
+            "nx": "nx.json",
+            "lerna": "lerna.json",
+        }.items()
+        if (root / marker).exists()
+    ]
     if pkg_path.exists() and "workspaces" in _read_json(pkg_path):
         monorepo_tools.append("npm-workspaces")
-    if "[workspace]" in ((root / "Cargo.toml").read_text(encoding="utf-8", errors="ignore")
-                         if (root / "Cargo.toml").exists() else ""):
+    if "[workspace]" in (
+        (root / "Cargo.toml").read_text(encoding="utf-8", errors="ignore") if (root / "Cargo.toml").exists() else ""
+    ):
         monorepo_tools.append("cargo-workspace")
     if (root / "go.work").exists():
         monorepo_tools.append("go-workspace")
@@ -326,8 +451,10 @@ def detect(root: Path) -> dict:
         "confidence": round(best[1], 2),
         "monorepo": is_monorepo,
         "monorepo_tools": monorepo_tools,
-        "signals": sorted(dirs & {d for groups in ARCH_SIGNALS.values() for g in groups for d in g}
-                          | (dirs & {"features", "modules", "apps", "packages"})),
+        "signals": sorted(
+            dirs & {d for groups in ARCH_SIGNALS.values() for g in groups for d in g}
+            | (dirs & {"features", "modules", "apps", "packages"})
+        ),
     }
     if frameworks & {"django", "rails", "laravel", "nestjs", "spring-boot"} and architecture["style"] == "unknown":
         architecture["style"] = "framework-mvc"
@@ -349,7 +476,8 @@ def detect(root: Path) -> dict:
         "husky": (root / ".husky").is_dir(),
         "lefthook": "lefthook.yml" in names or "lefthook.yaml" in names,
         "pr_template": any(p.lower().endswith("pull_request_template.md") for p in rel_paths),
-        "docker": "Dockerfile" in names or any(n.startswith("docker-compose") or n.startswith("compose.") for n in names),
+        "docker": "Dockerfile" in names
+        or any(n.startswith("docker-compose") or n.startswith("compose.") for n in names),
         "devcontainer": (root / ".devcontainer").is_dir(),
         "adr_dir": next((d for d in ("docs/adr", "docs/decisions", "adr") if (root / d).is_dir()), None),
         "dependabot_or_renovate": (root / ".github" / "dependabot.yml").exists()
@@ -360,8 +488,27 @@ def detect(root: Path) -> dict:
 
     kind = []
     fe = {"nextjs", "react", "vue", "nuxt", "svelte", "sveltekit", "angular", "solid", "astro", "remix"}
-    be = {"express", "fastify", "nestjs", "hono", "koa", "django", "fastapi", "flask", "litestar",
-          "gin", "echo", "chi", "fiber", "axum", "actix-web", "rocket", "spring-boot", "rails", "laravel"}
+    be = {
+        "express",
+        "fastify",
+        "nestjs",
+        "hono",
+        "koa",
+        "django",
+        "fastapi",
+        "flask",
+        "litestar",
+        "gin",
+        "echo",
+        "chi",
+        "fiber",
+        "axum",
+        "actix-web",
+        "rocket",
+        "spring-boot",
+        "rails",
+        "laravel",
+    }
     ai = {"anthropic-sdk", "openai-sdk", "langchain", "llamaindex", "vercel-ai-sdk"}
     if frameworks & fe:
         kind.append("frontend")

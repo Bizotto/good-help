@@ -1,6 +1,13 @@
 line-length = 120
-target-version = "py39"
+target-version = "py310"
 
 [lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 ignore = ["E501"]
+
+[lint.isort]
+# tests/helpers.py puts the skill scripts on sys.path, so it must be imported first.
+section-order = ["future", "standard-library", "testhelpers", "third-party", "first-party", "local-folder"]
+
+[lint.isort.sections]
+testhelpers = ["helpers"]

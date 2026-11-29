@@ -141,7 +141,9 @@ def to_markdown(rows: list[dict], threshold: float, regressed: bool, higher_is_b
     for r in rows:
         delta = "-" if r["delta_pct"] is None else f"{r['delta_pct']:+.1f}%"
         status = f"**{r['status']}**" if r["status"] == "REGRESSION" else r["status"]
-        lines.append(f"| `{r['name']}` | {_fmt(r['base'], r['unit'])} | {_fmt(r['head'], r['unit'])} | {delta} | {status} |")
+        lines.append(
+            f"| `{r['name']}` | {_fmt(r['base'], r['unit'])} | {_fmt(r['head'], r['unit'])} | {delta} | {status} |"
+        )
     if not rows:
         lines.append("| (no benchmarks found) | | | | |")
     return "\n".join(lines) + "\n"

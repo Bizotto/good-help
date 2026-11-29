@@ -22,11 +22,17 @@ class DetectStackTests(unittest.TestCase):
         self.assertEqual(info["stacks"], [])
 
     def test_next_app_with_llm_and_pnpm(self):
-        write(self.root, "package.json", json.dumps({
-            "dependencies": {"next": "15", "react": "19", "@anthropic-ai/sdk": "1"},
-            "devDependencies": {"vitest": "3", "eslint": "9", "typescript": "5", "@playwright/test": "1"},
-            "scripts": {"test": "vitest", "lint": "eslint ."},
-        }))
+        write(
+            self.root,
+            "package.json",
+            json.dumps(
+                {
+                    "dependencies": {"next": "15", "react": "19", "@anthropic-ai/sdk": "1"},
+                    "devDependencies": {"vitest": "3", "eslint": "9", "typescript": "5", "@playwright/test": "1"},
+                    "scripts": {"test": "vitest", "lint": "eslint ."},
+                }
+            ),
+        )
         write(self.root, "pnpm-lock.yaml")
         write(self.root, "src/features/cart/Cart.tsx", "export {}")
         info = detect(self.root)
@@ -38,9 +44,13 @@ class DetectStackTests(unittest.TestCase):
         self.assertIn("lint", info["node_scripts"])
 
     def test_fastapi_uv_hexagonal(self):
-        write(self.root, "pyproject.toml", '[project]\nname = "x"\ndependencies = ["fastapi>=0.110", "pydantic"]\n'
-                                           '[dependency-groups]\ndev = ["pytest", "pytest-benchmark", "ruff"]\n'
-                                           '[tool.mypy]\nstrict = true\n')
+        write(
+            self.root,
+            "pyproject.toml",
+            '[project]\nname = "x"\ndependencies = ["fastapi>=0.110", "pydantic"]\n'
+            '[dependency-groups]\ndev = ["pytest", "pytest-benchmark", "ruff"]\n'
+            "[tool.mypy]\nstrict = true\n",
+        )
         write(self.root, "uv.lock")
         for layer in ("domain", "application", "infrastructure"):
             write(self.root, f"src/app/{layer}/__init__.py")

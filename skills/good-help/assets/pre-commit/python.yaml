@@ -1,11 +1,11 @@
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.11.8
+    rev: v0.17.6
     hooks:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.15.0
+    rev: v2.4.1
     hooks:
       - id: mypy
         # Add your typed dependencies (e.g. pydantic, types-requests) so mypy can resolve them.
