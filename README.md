@@ -15,7 +15,7 @@ An open source [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/ag
 
 ## Token budget
 
-The agent never loads every guide. `SKILL.md` (about 900 tokens) points to `INDEX.md` (about 1.6k tokens), which maps each task to exact line ranges. A typical task reads 1 to 3 sections (300 to 900 tokens) instead of the full 11k tokens of references. `scripts/build_index.py` regenerates the index, and CI fails if it is stale.
+The agent never loads every guide. `SKILL.md` (about 1.6k tokens) carries the rules plus a generated route list that maps each task to exact line ranges, down to `###` subsections, so no second file is read on activation. A typical task then reads 1 to 3 sections (200 to 900 tokens) instead of the full 11k tokens of references. `INDEX.md` holds the full section map and is read only when no route fits. Script output is kept short too: `detect_stack.py` omits empty keys, and `scaffold.py --dry-run` lists files without printing them (`--show PATH` prints one). `scripts/build_index.py` regenerates the routes and the index, and CI fails if either is stale.
 
 ## Install
 
@@ -58,6 +58,7 @@ python3 skills/good-help/scripts/slop_check.py --staged
 
 ```bash
 python3 skills/good-help/scripts/scaffold.py . --all --dry-run
+python3 skills/good-help/scripts/scaffold.py . --ci-tests --show .github/workflows/tests.yml
 ```
 
 ```bash
@@ -72,8 +73,8 @@ python3 skills/good-help/scripts/bench_compare.py base.json head.json --threshol
 
 ```
 skills/good-help/
-  SKILL.md          entry point: rules and phases (~900 tokens, loaded on trigger)
-  INDEX.md          generated map: task -> exact file:line sections, scripts, assets
+  SKILL.md          entry point: rules, phases and generated task routes (~1.6k tokens, loaded on trigger)
+  INDEX.md          generated fallback: every section, scripts, assets
   references/       best-practice guides loaded on demand
   scripts/          detect_stack.py, slop_check.py, scaffold.py, spec_coverage.py, bench_compare.py
   assets/           pre-commit fragments, PR template, CI workflows, spec template, dependabot

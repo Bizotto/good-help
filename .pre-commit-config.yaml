@@ -35,7 +35,7 @@ repos:
         entry: python3 skills/good-help/scripts/build_index.py --check
         language: system
         pass_filenames: false
-        files: ^skills/good-help/(references/|scripts/|assets/|INDEX\.md)
+        files: ^skills/good-help/(references/|scripts/|assets/|INDEX\.md|SKILL\.md)
       - id: good-help-slop
         name: good-help AI slop check
         entry: python3 skills/good-help/scripts/slop_check.py --staged
