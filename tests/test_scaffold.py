@@ -120,6 +120,15 @@ class ScaffoldTests(unittest.TestCase):
         out = run(self.root, "--all", "--dry-run")
         self.assertIn("would write .github/workflows/tests.yml", out)
         self.assertFalse((self.root / ".github").exists())
+        self.assertNotIn("jobs:", out, "dry run lists files; contents only with --show")
+
+    def test_show_prints_only_the_requested_file(self):
+        write(self.root, "go.mod", "module x\n")
+        out = run(self.root, "--all", "--show", ".github/workflows/tests.yml")
+        self.assertIn("----- .github/workflows/tests.yml -----", out)
+        self.assertIn("jobs:", out)
+        self.assertNotIn("----- .pre-commit-config.yaml", out)
+        self.assertFalse((self.root / ".github").exists(), "--show implies --dry-run")
 
     def test_drop_step_helper(self):
         wf = "      - name: A\n        run: a\n      - name: B\n        run: |\n          b\n      - uses: x\n"
