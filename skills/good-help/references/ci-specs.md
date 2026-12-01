@@ -20,7 +20,11 @@ Key rules:
 
 ## From spec to tests
 
-Every criterion gets at least one automated test that references its id, so the link survives refactors:
+### Linking tests to criteria
+
+Every criterion gets at least one automated test that references its id, so the link survives refactors. Acceptance tests go through the public interface (HTTP, CLI, UI via Playwright) against real dependencies in containers. For Gherkin, use pytest-bdd, Cucumber.js, godog or Cucumber-JVM.
+
+### Examples by stack
 
 ```python
 # Python (pytest)
@@ -43,8 +47,6 @@ func TestCreateOrder_AC_ORDERS_001(t *testing.T) { ... }
 @AC-ORDERS-001
 Scenario: Create an order
 ```
-
-Acceptance tests go through the public interface (HTTP, CLI, UI via Playwright) against real dependencies in containers. For Gherkin, use pytest-bdd, Cucumber.js, godog or Cucumber-JVM.
 
 ## Traceability check
 

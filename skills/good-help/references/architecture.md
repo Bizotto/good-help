@@ -26,6 +26,8 @@ Then follow it. A new feature should look like it was written by the same team. 
 
 ## New project defaults
 
+### Principles
+
 Start simple and earn complexity:
 
 - **Modular monolith first.** One deployable, split internally by business capability (`billing/`, `catalog/`) rather than by technical layer. Microservices cost a lot to run and only pay off when separate teams must deploy independently.
@@ -35,7 +37,7 @@ Start simple and earn complexity:
 - **Day-one tooling**: formatter, linter, type checker, test runner, pre-commit, CI, a README with run/test commands, `.env.example`, and a `docs/adr/` folder.
 - **Pick boring, well-supported tech.** Choose what the team knows and has a big ecosystem. Write an ADR when you deviate.
 
-Suggested starting layouts:
+### API layout
 
 ```
 # API (Python/FastAPI, Node/Fastify, Go...)
@@ -51,6 +53,8 @@ tests/
 specs/
 docs/adr/
 ```
+
+### Web front layout
 
 ```
 # Web front (React/Next/Vue/Svelte)
@@ -72,7 +76,11 @@ tests/e2e/
 
 ## ADRs
 
+### When to write one
+
 Use an ADR for any decision that is expensive to reverse: a database, a framework, auth strategy, sync vs async, a monorepo, a new architectural style.
+
+### ADR template
 
 `docs/adr/NNNN-title.md`:
 

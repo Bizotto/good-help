@@ -5,7 +5,7 @@ from pathlib import Path
 
 from helpers import write
 
-from detect_stack import detect
+from detect_stack import detect, prune
 
 
 class DetectStackTests(unittest.TestCase):
@@ -15,6 +15,10 @@ class DetectStackTests(unittest.TestCase):
 
     def tearDown(self):
         self._tmp.cleanup()
+
+    def test_prune_drops_empty_values_but_keeps_numbers(self):
+        info = {"a": [], "b": False, "c": None, "d": {"x": {}, "y": 0.0}, "e": ["python"], "f": True}
+        self.assertEqual(prune(info), {"d": {"y": 0.0}, "e": ["python"], "f": True})
 
     def test_empty_repo(self):
         info = detect(self.root)

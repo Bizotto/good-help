@@ -2,9 +2,11 @@
 """Detect a repository's stack, tooling and likely architecture style.
 
 Prints JSON so an agent (or a human with jq) can decide which best practices
-and templates apply. Standard library only.
+and templates apply. Keys whose value is false, null or empty are left out to keep
+the output short: a missing key means "not found". --full prints every key.
+Standard library only.
 
-Usage: detect_stack.py [ROOT] [--pretty]
+Usage: detect_stack.py [ROOT] [--pretty] [--full]
 """
 
 from __future__ import annotations
@@ -537,16 +539,28 @@ def detect(root: Path) -> dict:
     }
 
 
+def prune(value: object) -> object:
+    """Drop false, null and empty values, recursively. Numbers (including 0) are kept."""
+    if isinstance(value, dict):
+        pruned = {k: prune(v) for k, v in value.items()}
+        return {k: v for k, v in pruned.items() if v is not None and v is not False and v not in ("", [], {})}
+    if isinstance(value, list):
+        return [prune(v) for v in value]
+    return value
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("root", nargs="?", default=".", help="repository root (default: .)")
     parser.add_argument("--pretty", action="store_true", help="indent JSON output")
+    parser.add_argument("--full", action="store_true", help="include false, null and empty keys")
     args = parser.parse_args(argv)
     root = Path(args.root)
     if not root.is_dir():
         print(f"error: {root} is not a directory", file=sys.stderr)
         return 2
-    print(json.dumps(detect(root), indent=2 if args.pretty else None))
+    info = detect(root)
+    print(json.dumps(info if args.full else prune(info), indent=2 if args.pretty else None))
     return 0
 
 

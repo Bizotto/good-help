@@ -16,6 +16,8 @@ A good hook set, in order:
 
 ## Setup
 
+### pre-commit framework
+
 ```bash
 pipx install pre-commit        # or: uv tool install pre-commit / brew install pre-commit
 python3 scripts/scaffold.py . --pre-commit
